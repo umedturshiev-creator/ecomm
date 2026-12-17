@@ -4004,7 +4004,7 @@ function completenessHtml(m){
   const msg=c.missing.length ? ("Не заполнено: " + c.missing.join(", ")) : "Все данные заполнены";
   return `<div class="completeness-compact">
     <b>Заполненность карточки</b>
-    <span class="percent" title="${esc(msg)}">${c.percent}%</span>
+    <progress class="sp139-completeness-bar" max="100" value="${Math.max(0,Math.min(100,Number(c.percent)||0))}" aria-label="${esc(msg)}" title="${esc(msg)}"></progress><span class="percent" title="${esc(msg)}">${c.percent}%</span>
   </div>`;
 }
 function timelineForMerchant(m){const name=String(m.merchant||"").trim().toLowerCase();const id=String(m.id||"").trim().toLowerCase();return(state.history||[]).filter(h=>{const obj=String(h.object||"").toLowerCase();const det=String(h.details||"").toLowerCase();return(name&&(obj.includes(name)||det.includes(name)))||(id&&(obj.includes(id)||det.includes(id)))}).slice(0,30)}
@@ -22873,3 +22873,31 @@ if(typeof prev==='function'){
 try{window.SP_RELEASE_NOTES.unshift({version:'v3.13.7',date:'2026-12-17',dateLabel:'17.12.2026',title:'Premium-карточка мерчанта',summary:'Новый визуальный стиль карточки, широкая панель на компьютере, компактные поля и быстрые действия. Существующая логика сохранена.'})}catch(_){}
 })();
 </script>
+
+<style id="sp139-profile-details">
+.sp139-completeness-bar{display:none}
+#merchantDrawer .sp137-profile{gap:7px!important}
+#merchantDrawer .sp137-profile .featured-comment{padding:8px 10px!important;margin:3px 0!important}
+#merchantDrawer .sp137-profile .featured-comment-head{margin:0 0 4px!important;gap:6px!important}
+#merchantDrawer .sp137-profile .featured-comment-head b{font-size:13px!important;color:var(--mp-accent)!important}
+#merchantDrawer .sp137-profile .featured-comment-head .btn{min-height:28px!important;height:28px!important;width:28px!important;min-width:28px!important;padding:0!important;border-radius:8px!important}
+#merchantDrawer .sp137-profile .featured-comment p{font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere}
+#merchantDrawer .sp137-profile .comment-feed{gap:5px!important;margin-top:5px!important;max-height:190px!important}
+#merchantDrawer .sp137-profile .comment-feed-item{padding:6px 8px!important;border-radius:8px!important}
+#merchantDrawer .sp137-profile .comment-feed-item small{font-size:10px!important;margin-bottom:2px!important}
+#merchantDrawer .sp137-profile .featured-comment .collapsible-box{margin:6px 0 0!important}
+#merchantDrawer .sp137-profile .featured-comment .collapse-toggle{padding:6px 8px!important;min-height:28px!important}
+#merchantDrawer .sp137-profile .featured-comment .collapse-content{margin-top:4px!important}
+#merchantDrawer .sp137-profile .inline-comment-box{padding:8px!important;margin-top:5px!important}
+#merchantDrawer .sp137-profile .inline-comment-box textarea{min-height:70px!important;padding:8px!important}
+#merchantDrawer .sp137-profile .completeness-compact{display:flex!important;align-items:center!important;gap:10px!important;padding:6px 10px!important;min-height:0!important;margin:3px 0!important}
+#merchantDrawer .sp137-profile .completeness-compact b{font-size:12px!important;flex:0 1 auto;color:var(--mp-ink)!important}
+#merchantDrawer .sp137-profile .sp139-completeness-bar{display:block;appearance:none;flex:1 1 60px;min-width:35px;width:100%;height:5px;border:0;border-radius:8px;overflow:hidden;background:var(--mp-soft);accent-color:var(--mp-accent)}
+#merchantDrawer .sp137-profile .sp139-completeness-bar::-webkit-progress-bar{background:var(--mp-soft);border-radius:8px}
+#merchantDrawer .sp137-profile .sp139-completeness-bar::-webkit-progress-value{background:linear-gradient(90deg,#268bff,#16b9a5);border-radius:8px}
+#merchantDrawer .sp137-profile .sp139-completeness-bar::-moz-progress-bar{background:var(--mp-accent);border-radius:8px}
+#merchantDrawer .sp137-profile .completeness-compact .percent{font-size:11px!important;padding:4px 7px!important;flex:none}
+#merchantDrawer .sp137-profile .profile-block{padding:8px 10px!important;margin:3px 0!important}
+#merchantDrawer .sp137-profile .profile-block p{overflow-wrap:anywhere}
+</style>
+<script id="sp139-release">(function(){try{window.SP_RELEASE_NOTES.unshift({version:'v3.13.9',date:'2026-12-17',dateLabel:'17.12.2026',title:'Компактные детали карточки',summary:'Компактные комментарии, история и индикатор заполненности без изменения расчётов.'})}catch(_){}})();</script>
