@@ -22697,7 +22697,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.13.13', doc=document, html=doc.documentElement;
+const V='v3.13.14', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -23003,7 +23003,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.13.13';
+const d=document,h=d.documentElement,V='v3.13.14';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23020,3 +23020,45 @@ new MutationObserver(schedule).observe(d.body,{childList:true,subtree:true,attri
 })();
 
 </script>
+
+<style id="sp1314-premium-contracts">
+/* List and controls only: document paper, print and export styles remain intact. */
+#viewRoot .sp-contracts-shell{gap:12px;min-width:0;--ct-accent:var(--sp-personal-accent,#1766bf);--ct-border:#d7e3ef;--ct-soft:#f2f7fc;--ct-link:var(--sp-personal-accent,#1766bf)}
+html[data-theme="dark"] #viewRoot .sp-contracts-shell{--ct-border:#29445e;--ct-soft:#142b43;--ct-link:var(--sp-personal-accent-dark,#70baff)}
+#viewRoot .sp-contracts-hero{padding:15px 17px!important;border-radius:15px!important;border-color:var(--ct-border)!important;background:linear-gradient(120deg,#edf5ff,#f5fbff)!important;box-shadow:none!important}
+html[data-theme="dark"] #viewRoot .sp-contracts-hero{background:linear-gradient(120deg,#102541,#16466c)!important}
+#viewRoot .sp-contracts-hero h3{font-size:19px!important;line-height:1.3;margin:0 0 4px!important}
+#viewRoot .sp-contracts-hero p{font-size:11px!important;max-width:610px}
+html[data-theme="dark"] #viewRoot .sp-contracts-hero h3{color:#f1f7ff!important}html[data-theme="dark"] #viewRoot .sp-contracts-hero p{color:#bfd6ed!important}
+#viewRoot .sp-contracts-hero-actions{gap:6px!important}
+#viewRoot .sp-contracts-shell .btn{border-radius:9px!important;box-shadow:none!important}
+#viewRoot .sp-contracts-hero-actions .btn{min-height:34px!important;padding:7px 11px!important;font-size:12px!important}
+#viewRoot .sp-contracts-hero-actions .btn.primary{background:var(--ct-accent)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#viewRoot .sp-contracts-kpis{gap:8px!important}
+#viewRoot .sp-contracts-kpi{position:relative;overflow:hidden;padding:9px 12px 9px 15px!important;border:1px solid var(--ct-border)!important;border-radius:11px!important;box-shadow:none!important;min-width:0}
+#viewRoot .sp-contracts-kpi::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:4px;background:var(--kpi-tone,#4196ee)}
+#viewRoot .sp-contracts-kpi:nth-child(2){--kpi-tone:#94a3b8}#viewRoot .sp-contracts-kpi:nth-child(3){--kpi-tone:#e4a33b}#viewRoot .sp-contracts-kpi:nth-child(4){--kpi-tone:#20b88d}
+#viewRoot .sp-contracts-kpi b{font-size:20px!important;margin-top:3px!important;font-variant-numeric:tabular-nums}
+#viewRoot .sp-contracts-toolbar{padding:8px 10px!important;gap:7px!important;border:1px solid var(--ct-border)!important;border-radius:12px!important;box-shadow:none!important}
+#viewRoot .sp-contracts-toolbar :is(input,select){min-height:34px!important;border:1px solid var(--ct-border)!important;border-radius:8px!important;font-size:12px!important;box-shadow:none!important}
+#viewRoot .sp-contracts-toolbar :is(input,select):focus{outline:2px solid var(--ct-link);outline-offset:-2px}
+#viewRoot .sp-contracts-toolbar .btn{min-height:34px!important;padding:6px 10px!important}
+#viewRoot .sp-contract-table-wrap{border:1px solid var(--ct-border)!important;border-radius:12px!important;box-shadow:none!important;scrollbar-width:thin}
+#viewRoot .sp-contract-table th{background:var(--ct-soft)!important;color:var(--muted)!important;font-size:11px!important;font-weight:750!important;padding:9px 11px!important;border-bottom:1px solid var(--ct-border)!important;white-space:nowrap}
+#viewRoot .sp-contract-table td{padding:9px 11px!important;border-bottom-color:var(--ct-border)!important;font-size:12px!important;line-height:1.4}
+#viewRoot .sp-contract-table tbody tr:not(.sp-supp-generated-row):hover td{background:var(--ct-soft)!important}
+#viewRoot .sp-contract-table .sp-contract-number{color:var(--ct-link)!important;font-weight:750!important;text-decoration:none!important}
+#viewRoot .sp-contract-table .sp-contract-number:hover{text-decoration:underline!important}
+#viewRoot .sp-contract-table td small{color:var(--muted)!important;font-size:11px!important}
+#viewRoot .sp-contract-table .sp-contract-actions,#viewRoot .sp-supp-child .acts{gap:5px!important}
+#viewRoot .sp-contracts-shell :is(.sp-contract-actions,.sp-supp-child .acts) .btn.icon{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border:1px solid var(--ct-border)!important;background:var(--ct-soft)!important;display:inline-flex!important;align-items:center;justify-content:center;color:var(--ct-link)!important}
+#viewRoot .sp-contracts-shell :is(.sp-contract-actions,.sp-supp-child .acts) .btn.icon:hover{border-color:var(--ct-link)!important}
+#viewRoot .sp-contracts-shell .sp-supp-child{padding:7px 10px!important;margin-top:5px!important;border-radius:9px!important;border-color:var(--ct-border)!important;border-left:3px solid #9874e6!important}
+#viewRoot .sp-contracts-shell .sp-supp-generated-row td{padding:0 11px 8px!important}
+#viewRoot .sp-contracts-shell .sp-supp-legacy-section{margin-top:0!important;border:1px solid var(--ct-border)!important;border-radius:12px!important}
+#viewRoot .sp-contracts-shell .sp-supp-legacy-section-head{padding:10px 12px!important;background:var(--ct-soft)!important;border-bottom-color:var(--ct-border)!important}
+#viewRoot .sp-contracts-shell .sp-supp-legacy-parent{padding:9px 12px!important;border-bottom-color:var(--ct-border)!important}
+#viewRoot .sp-contract-empty{border:1px dashed var(--ct-border);border-radius:12px;padding:25px 15px!important}
+@media(min-width:851px){html[data-sp-density="compact"] #viewRoot .sp-contract-table :is(th,td){padding-block:5px!important}html[data-sp-density="comfortable"] #viewRoot .sp-contract-table :is(th,td){padding-block:13px!important}html[data-sp-density] #viewRoot .sp-contract-table .sp-supp-generated-row td{padding-block:0 8px!important}}
+@media(max-width:850px){#viewRoot .sp-contracts-hero{padding:12px!important;gap:10px!important}#viewRoot .sp-contracts-hero-actions{justify-content:flex-start!important}#viewRoot .sp-contracts-toolbar input{min-width:0!important;flex-basis:100%}#viewRoot .sp-contracts-shell :is(.sp-contract-actions,.sp-supp-child .acts) .btn.icon{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}}
+</style>
