@@ -3085,6 +3085,7 @@ html[data-theme="dark"] .task-work-btn{background:#33230b!important;border-color
           <button type="button" class="lang-seg-btn" data-lang="tj" onclick="setAppLang('tj')"><span>Тоҷикӣ</span></button>
           <button type="button" class="lang-seg-btn" data-lang="ru" onclick="setAppLang('ru')"><span>Русский</span></button>
         </div>
+        <button type="button" id="sp1321-focus" aria-pressed="false" title="На весь экран" aria-label="На весь экран"></button>
         <button class="btn theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Тёмная тема" aria-label="Переключить тему">🌙</button>
         
 <button class="help-btn settings-top-btn" type="button" title="Настройки" aria-label="Настройки" onclick="setView('settings')">⚙️</button>
@@ -22701,7 +22702,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.13.20', doc=document, html=doc.documentElement;
+const V='v3.13.21', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -23007,7 +23008,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.13.20';
+const d=document,h=d.documentElement,V='v3.13.21';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23181,3 +23182,32 @@ html #loginScreen .sp-login-progress-spinner{border-top-color:#1686c9}
 @media(max-height:650px){html #loginScreen .login-card.sp-login-card{padding-top:20px!important;padding-bottom:18px!important}#loginScreen .sp-login-brand{margin-bottom:16px}#loginScreen .sp-login-logo-wrap{width:56px;height:56px;margin-bottom:10px}#loginScreen .sp-login-form{gap:10px}}
 @media(prefers-reduced-motion:reduce){#loginScreen .sp-login-submit,#loginScreen .sp-login-input-wrap input{transition:none!important}}
 </style>
+
+<style id="sp1321-focus-style">
+#sp1321-focus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);cursor:pointer}
+#sp1321-focus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sp1321-focus[aria-pressed="true"]{background:var(--sp-personal-accent,#1766bf);color:white;border-color:transparent}
+#sp1321-focus:focus-visible{outline:2px solid #3988e6;outline-offset:2px}
+@media(min-width:901px){
+html.sp1321-focus-mode body:not(.login-open) .app{grid-template-columns:minmax(0,1fr)!important}
+html.sp1321-focus-mode body:not(.login-open) .app>.sidebar{display:none!important}
+html.sp1321-focus-mode body:not(.login-open) .app>.main{grid-column:1!important;margin-left:0!important;width:100%!important;max-width:none!important}
+}
+@media(max-width:900px){#sp1321-focus{display:none!important}}
+@media print{#sp1321-focus{display:none!important}}
+</style>
+<script id="sp1321-focus-script">
+(function(){
+const d=document,h=d.documentElement,b=d.getElementById('sp1321-focus'),mq=window.matchMedia('(min-width:901px)');if(!b)return;
+let focus=false;
+const tx=(ru,tj)=>typeof state!=='undefined'&&state.lang==='tj'?tj:ru;
+function sync(){const label=focus?tx('Вернуть боковое меню','Баргардонидани меню'):tx('На весь экран — скрыть боковое меню','Экрани пурра — пӯшидани меню');b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(focus));b.innerHTML=focus?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>';}
+function setFocus(value){focus=Boolean(value&&mq.matches&&!d.body.classList.contains('login-open'));h.classList.toggle('sp1321-focus-mode',focus);sync();}
+b.addEventListener('click',()=>setFocus(!focus));
+function onResize(){if(!mq.matches&&focus)setFocus(false)}
+if(mq.addEventListener)mq.addEventListener('change',onResize);else mq.addListener(onResize);
+new MutationObserver(()=>{if(d.body.classList.contains('login-open')&&focus)setFocus(false)}).observe(d.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>sync()).observe(h,{attributes:true,attributeFilter:['lang']});
+sync();
+})();
+</script>
