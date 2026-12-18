@@ -3825,6 +3825,16 @@ async function loadData(){
   }finally{showLoader(false)}
 }
 
+function sp1328User(){try{return String(currentUser()?.login||'').trim().toLowerCase()}catch(_){return ''}}
+function sp1328Read(scope){const u=sp1328User();if(!u)return {};try{const x=JSON.parse(localStorage.getItem('sp1328_filters:'+encodeURIComponent(u)+':'+scope)||'{}');return x&&typeof x==='object'?x:{}}catch(_){return {}}}
+function sp1328Save(scope,obj){const u=sp1328User();if(!u)return;try{localStorage.setItem('sp1328_filters:'+encodeURIComponent(u)+':'+scope,JSON.stringify(obj))}catch(_){}}
+const sp1328MerchantKeys=['filterStatus','funnelStageFilter','contractFilter','filterBusinessType','filterBusinessSubtype','filterManager','filterPartner','incompleteFilter','inactivityFilter','periodFilter'];
+const sp1328PartnerKeys=['partnerStatusFilter','partnerManagerFilter'];
+function sp1328Scope(view){return view==='merchants'?'merchants:'+(state.merchantSection||'main'):view}
+function sp1328Keys(view){return view==='merchants'?sp1328MerchantKeys:view==='partners'?sp1328PartnerKeys:view==='tasks'?['taskQuickFilter','taskTab']:[]}
+function sp1328Restore(view){const saved=sp1328Read(sp1328Scope(view));for(const k of sp1328Keys(view))state[k]=typeof saved[k]==='string'?saved[k]:(k==='taskTab'?'active':'');if(view==='merchants'&&!canAccessPartners())state.filterPartner='';if(view==='tasks')state.taskTodayFilter='';if(view==='partners')state.partnerFilterText='';}
+function sp1328SaveView(view){const obj={};for(const k of sp1328Keys(view))obj[k]=String(state[k]||'');sp1328Save(sp1328Scope(view),obj)}
+let sp1328Nav='';
 function setView(view, opts={}){
   if(view==="partners" && !canAccessPartners()){
     view="merchants";
@@ -3832,6 +3842,7 @@ function setView(view, opts={}){
     toast(state.lang==="tj"?"Дастрасӣ ба шарикон танҳо барои роҳбарият аст":"Раздел «Партнеры» доступен только руководящему составу");
   }
   state.view=view; state.filterStatus=opts.status||""; state.funnelStageFilter=opts.funnelStage||""; state.filterText=opts.text||""; state.contractFilter=opts.contract||""; state.filterBusinessType=opts.businessType||""; state.filterPartner=canAccessPartners()?(opts.partner||""):"";
+  if(sp1328Nav===view)sp1328Restore(view);
   qsa(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   render();
 }
@@ -7147,6 +7158,7 @@ function spSecurityClearLocalSession(showLogin=true){
   sessionStorage.removeItem('sp_session_expires');
   sessionStorage.removeItem('sp_current_user');
   state.currentUser=null;
+  for(const k of [...sp1328MerchantKeys,...sp1328PartnerKeys,"filterText","partnerFilterText","taskQuickFilter","taskTodayFilter","taskTab"])state[k]=k==="taskTab"?"active":"";
   state.serverUsers=[];
   state._cacheUserKey='';
   state._loadedFromCache=false;
@@ -10538,6 +10550,9 @@ html[data-theme="dark"] .sp-a4-filterbar select,html[data-theme="dark"] .sp-a4-a
 <script id="sp-analytics-advanced-v31104-script">
 (function(){
   const X={preset:'month',tab:'overview',from:'',to:'',manager:'',city:'',business:'',source:'',partner:'',plans:[],planMonth:'',planLoading:false};
+  const sp1328AnKeys=['preset','from','to','manager','city','business','source','partner'];let sp1328AnUser=null;
+  function sp1328AnSync(){const u=sp1328User();if(u===sp1328AnUser)return;sp1328AnUser=u;const saved=sp1328Read('analytics');for(const k of sp1328AnKeys)X[k]=typeof saved[k]==='string'?saved[k]:k==='preset'?'month':'';if(!['today','7d','month','prevmonth','quarter','year','custom'].includes(X.preset))X.preset='month';if(X.preset==='custom'&&(!/^\d{4}-\d{2}-\d{2}$/.test(X.from)||!/^\d{4}-\d{2}-\d{2}$/.test(X.to)))X.preset='month';if(!canAccessPartners())X.partner='';}
+  function sp1328AnSave(){const obj={};for(const k of sp1328AnKeys)obj[k]=X[k];sp1328Save('analytics',obj)}
   const tx=(ru,tj)=>state?.lang==='tj'?tj:ru;
   const escx=v=>{try{return typeof esc==='function'?esc(v):String(v??'')}catch(_){return String(v??'')}};
   const n=v=>Number(v||0)||0;
@@ -10617,8 +10632,8 @@ html[data-theme="dark"] .sp-a4-filterbar select,html[data-theme="dark"] .sp-a4-a
   function insightsPanel(){const a=attentionData(),fd=funnelData(),slow=fd.slice(0,-1).filter(x=>x.exact).sort((x,y)=>y.avg-x.avg)[0],ms=managerStats(),best=ms.slice().sort((x,y)=>y.c-x.c||y.conv-x.conv)[0],worst=ms.slice().filter(x=>x.portfolio).sort((x,y)=>(y.overNext+y.noNext)-(x.overNext+x.noNext))[0],items=[];if(a.sla.length)items.push(['⏱️',`${a.sla.length} ${tx('мерчантов вышли за SLA этапа','мерчант аз SLA-и марҳила гузаштанд')}`,slow?`${tx('Самый медленный этап','Марҳилаи сусттарин')}: ${slow.label} · ${slow.avg} ${tx('дн.','рӯз')}`:'']);if(a.overdueNext.length)items.push(['📅',`${a.overdueNext.length} ${tx('просроченных следующих действий','амали навбатии дермонда')}`,tx('Рекомендуется разобрать сегодня','Тавсия мешавад имрӯз баррасӣ шавад')]);if(best)items.push(['🏆',`${tx('Лидер по договорам','Пешсаф аз рӯи шартнома')}: ${best.manager}`,`${best.c} ${tx('договоров за период','шартнома дар давра')} · ${best.conv}% ${tx('конверсия','конверсия')}`]);if(worst&&(worst.overNext+worst.noNext)>0)items.push(['⚠️',`${tx('Требует внимания менеджер','Менеҷер диққат талаб мекунад')}: ${worst.manager}`,`${worst.overNext} ${tx('просрочено','дермонда')} · ${worst.noNext} ${tx('без следующего шага','бе қадами навбатӣ')}`]);if(!items.length)items.push(['✅',tx('Критических сигналов по текущей выборке нет','Дар интихоби ҷорӣ сигналҳои ҷиддӣ нест'),tx('Работа выглядит стабильной','Кор устувор менамояд')]);return `<section class="sp-an-card"><div class="sp-an-card-head"><div><h3>🧠 ${tx('Автоматические выводы','Хулосаҳои худкор')}</h3><p>${tx('Короткая управленческая интерпретация текущих данных','Тафсири кӯтоҳи идоракунии маълумоти ҷорӣ')}</p></div></div><div class="sp-an-card-body"><div class="sp-a4-insights">${items.map(x=>`<div class="sp-a4-insight ${['⏱️','📅','⚠️'].includes(x[0])?'sp1319-critical':''}"><div class="ico">${x[0]}</div><div><b>${escx(x[1])}</b><p>${escx(x[2])}</p></div></div>`).join('')}</div></div></section>`}
   function overview(){return `${summary()}${attentionPanel()}${insightsPanel()}<div class="sp-an-grid2">${funnelPanel()}${planPanel()}</div>${dynamicsPanel()}`}
   function body(){if(X.tab==='funnel')return `${summary()}${funnelPanel()}${slaPanel()}`;if(X.tab==='managers')return `${summary()}${managersPanel()}`;if(X.tab==='plan')return `${summary()}${planPanel()}`;if(X.tab==='sources')return `${summary()}${sourcesPanel()}`;if(X.tab==='activity')return `${summary()}${activityPanel()}`;if(X.tab==='sla')return `${attentionPanel()}${slaPanel()}`;if(X.tab==='quality')return qualityPanel();if(X.tab==='dynamics')return `${summary()}${dynamicsPanel()}`;return overview()}
-  function render(){const root=document.getElementById('viewRoot');if(!root||state?.view!=='analytics')return;root.innerHTML=`<div class="sp-an-shell">${toolbar()}${tabs()}<div id="spA4Body">${body()}</div></div>`}
-  window.spA4Render=render;window.spA4Tab=t=>{X.tab=t;render()};window.spA4Period=p=>{X.preset=p;if(p==='custom'&&!X.from){const r=range();X.from=ymd(r.from);X.to=ymd(r.to)}render()};window.spA4Custom=()=>{X.from=document.getElementById('spA4From')?.value||'';X.to=document.getElementById('spA4To')?.value||'';if(!X.from||!X.to){toast(tx('Укажите обе даты','Ҳар ду санаро нишон диҳед'));return}X.preset='custom';render()};window.spA4Filter=(k,v)=>{X[k]=v;render()};
+  function render(){const root=document.getElementById('viewRoot');if(!root||state?.view!=='analytics')return;sp1328AnSync();root.innerHTML=`<div class="sp-an-shell">${toolbar()}${tabs()}<div id="spA4Body">${body()}</div></div>`}
+  window.spA4Render=render;window.spA4Tab=t=>{X.tab=t;render()};window.spA4Period=p=>{sp1328AnSync();X.preset=p;if(p==='custom'&&!X.from){const r=range();X.from=ymd(r.from);X.to=ymd(r.to)}sp1328AnSave();render()};window.spA4Custom=()=>{X.from=document.getElementById('spA4From')?.value||'';X.to=document.getElementById('spA4To')?.value||'';if(!X.from||!X.to){toast(tx('Укажите обе даты','Ҳар ду санаро нишон диҳед'));return}X.preset='custom';sp1328AnSave();render()};window.spA4Filter=(k,v)=>{X[k]=v;sp1328AnSave();render()};
   function openList(title,rows){if(typeof renderManagerMerchantList_v31039==='function')renderManagerMerchantList_v31039(title,rows);else if(typeof renderMerchantsTemp==='function')renderMerchantsTemp(title,rows)}
   window.spA4OpenMetric=key=>{const r=range(),e=eventRows(r),c=cohort(r);let rows=[],title='';if(key==='new'){rows=e.newRows;title=tx('Новые мерчанты','Мерчантҳои нав')}else if(key==='contracts'){rows=e.contracts;title=tx('Договоры периода','Шартномаҳои давра')}else if(key==='active'){rows=e.active;title=tx('Активировано за период','Дар давра фаъол шуд')}else if(key==='lost'){rows=e.lost;title=tx('Потерянные мерчанты','Мерчантҳои аз дастрафта')}else if(key==='cohortContracts'){rows=c.filter(m=>m.contractNumber||m.contractDate);title=tx('Новые мерчанты, дошедшие до договора','Мерчантҳои нав, ки ба шартнома расиданд')}else{rows=c.filter(isActive);title=tx('Новые мерчанты, ставшие активными','Мерчантҳои нав, ки фаъол шуданд')}openList(title,rows)};
   window.spA4OpenStage=k=>{const rows=cohort(range()).filter(m=>stageKey(m)===k),label=(ST.find(x=>x[0]===k)||[])[1]||k;openList(`${tx('Этап','Марҳила')}: ${label}`,rows)};
@@ -20778,9 +20793,10 @@ window.spOpenContractForm=function(id=''){if(id){openForm(id);return}openContrac
 window.spOpenContractsForMerchant=function(id){model.filterMerchant=String(id||'');if(window.state)state.view='contracts';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view==='contracts'));renderContracts();load(false);closeMerchantDrawer?.();closeModal?.()};
 function merchantContractBlock(id){const list=(model.contracts||[]).filter(c=>String(c.merchantId||'')===String(id||'')).slice(0,3);return `<div class="sp-merchant-contracts-block"><div class="sp-merchant-contracts-head"><b>📄 ${tx('Договоры','Шартномаҳо')}</b><button class="btn ghost" type="button" onclick="spOpenContractsForMerchant('${e(id)}')">${tx('Открыть','Кушодан')}</button></div>${list.length?list.map(c=>`<div class="sp-merchant-contract-mini"><div><b>${e(c.contractNumber||'—')}</b><small> · ${e(dateDisplay(c.contractDate))} · ${e(c.projectName||'')}</small></div><button class="btn icon" type="button" onclick="spOpenContractPreview('${e(c.id)}')">👁</button></div>`).join(''):`<div style="font-size:11px;color:var(--muted,#64748b)">${tx('Договоров в модуле пока нет.','Дар модул ҳоло шартнома нест.')}</div>`}</div>`}
 function filtered(){let list=(model.contracts||[]).slice();if(model.filterMerchant)list=list.filter(c=>String(c.merchantId||'')===String(model.filterMerchant));const q=String(model.search||'').trim().toLowerCase();if(q)list=list.filter(c=>[c.contractNumber,c.merchantName,c.projectName,c.customerName,c.inn,c.createdBy].join(' ').toLowerCase().includes(q));return list}
-let contractPage=0,contractPageSize=10;
-function contractPager(total){const size=contractPageSize||Math.max(total,1), pages=Math.max(1,Math.ceil(total/size));contractPage=Math.min(Math.max(contractPage,0),pages-1);const start=total?contractPage*size+1:0,end=Math.min(total,(contractPage+1)*size);return `<div class="sp1315-pager"><label>${tx('На странице','Дар саҳифа')} <select aria-label="${tx('На странице','Дар саҳифа')}" onchange="spContractPageSize(this.value)">${[10,25,50,0].map(n=>`<option value="${n}" ${n===contractPageSize?'selected':''}>${n||tx('Все','Ҳама')}</option>`).join('')}</select></label><span>${start}–${end} / ${total}</span><div><button class="btn ghost" onclick="spContractPage(-1)" ${contractPage===0?'disabled':''} aria-label="${tx('Назад','Қафо')}">‹</button> <span>${contractPage+1} / ${pages}</span> <button class="btn ghost" onclick="spContractPage(1)" ${contractPage>=pages-1?'disabled':''} aria-label="${tx('Вперёд','Ба пеш')}">›</button></div></div>`}
-window.spContractPageSize=function(v){const n=Number(v);if(![0,10,25,50].includes(n))return;contractPageSize=n;contractPage=0;renderContracts()};
+let contractPage=0,contractPageSize=10,sp1328ContractUser=null;
+function sp1328ContractSync(){const u=sp1328User();if(u===sp1328ContractUser)return;sp1328ContractUser=u;const n=sp1328Read("contracts").size;contractPageSize=[0,10,25,50].includes(n)?n:10;contractPage=0;}
+function contractPager(total){sp1328ContractSync();const size=contractPageSize||Math.max(total,1), pages=Math.max(1,Math.ceil(total/size));contractPage=Math.min(Math.max(contractPage,0),pages-1);const start=total?contractPage*size+1:0,end=Math.min(total,(contractPage+1)*size);return `<div class="sp1315-pager"><label>${tx('На странице','Дар саҳифа')} <select aria-label="${tx('На странице','Дар саҳифа')}" onchange="spContractPageSize(this.value)">${[10,25,50,0].map(n=>`<option value="${n}" ${n===contractPageSize?'selected':''}>${n||tx('Все','Ҳама')}</option>`).join('')}</select></label><span>${start}–${end} / ${total}</span><div><button class="btn ghost" onclick="spContractPage(-1)" ${contractPage===0?'disabled':''} aria-label="${tx('Назад','Қафо')}">‹</button> <span>${contractPage+1} / ${pages}</span> <button class="btn ghost" onclick="spContractPage(1)" ${contractPage>=pages-1?'disabled':''} aria-label="${tx('Вперёд','Ба пеш')}">›</button></div></div>`}
+window.spContractPageSize=function(v){const n=Number(v);if(![0,10,25,50].includes(n))return;contractPageSize=n;sp1328Save("contracts",{size:n});contractPage=0;renderContracts()};
 window.spContractPage=function(delta){contractPage=Math.max(0,contractPage+delta);renderContracts()};
 function renderTable(){const all=filtered(),pager=contractPager(all.length),size=contractPageSize||Math.max(all.length,1),list=all.slice(contractPage*size,(contractPage+1)*size);if(!list.length)return `<div class="sp-contract-empty">📄<b>${tx('Договоров не найдено','Шартнома ёфт нашуд')}</b>${tx('Создайте новый договор или измените фильтры.','Шартномаи нав созед ё филтрҳоро иваз кунед.')}</div>${pager}`;return `<div class="sp-contract-table-wrap"><table class="sp-contract-table"><thead><tr><th>${tx('Номер','Рақам')}</th><th>${tx('Дата','Сана')}</th><th>${tx('Мерчант / проект','Мерчант / лоиҳа')}</th><th>${tx('Язык','Забон')}</th><th>${tx('Ответственный','Масъул')}</th><th>${tx('Изменено','Тағйир')}</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td><button class="linklike sp-contract-number" onclick="spOpenContractPreview('${e(c.id)}')">№ ${e(c.contractNumber||'—')}</button><br><small>v${e(c.revision||1)}</small></td><td>${e(dateDisplay(c.contractDate))}</td><td><b>${e(c.merchantName||'—')}</b><br><small>${e(c.projectName||'—')}</small></td><td>${c.language==='bi'?'🇹🇯🇷🇺 Тоҷикӣ + Русский':(c.language==='ru'?'🇷🇺 Русский':'🇹🇯 Тоҷикӣ')}</td><td>${e(c.createdBy||'—')}</td><td>${e(c.updatedAt||c.createdAt||'—')}</td><td><div class="sp-contract-actions"><button class="btn icon" onclick="spOpenContractPreview('${e(c.id)}')" title="${tx('Просмотр','Дидан')}">👁</button>${c.status!=='Подписан'&&c.status!=='Расторгнут'&&c.status!=='Аннулирован'?`<button class="btn icon" onclick="spOpenContractForm('${e(c.id)}')" title="${tx('Изменить','Тағйир')}">✏️</button>`:''}${c.signedPdfUrl?`<a class="btn icon" href="${e(c.signedPdfUrl)}" target="_blank" rel="noopener" title="PDF">✓</a>`:''}</div></td></tr>`).join('')}</tbody></table></div>${pager}`}
 function spContractOwnerTemplateButtonHtml(){return ''}
@@ -22704,7 +22720,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.13.27', doc=document, html=doc.documentElement;
+const V='v3.13.28', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -23010,7 +23026,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.13.27';
+const d=document,h=d.documentElement,V='v3.13.28';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23317,4 +23333,11 @@ d.addEventListener('click',e=>{const b=e.target.closest?.(sel);if(!b)return;e.pr
 let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}new MutationObserver(schedule).observe(d.body,{childList:true,subtree:true});new MutationObserver(schedule).observe(h,{attributes:true,attributeFilter:['class','lang']});d.addEventListener('input',e=>{if(e.target.matches('input[name]'))schedule()});schedule();
 })();
 
+</script>
+
+<script id="sp1328-personal-filters">
+(function(){'use strict';const d=document;
+function capture(e){const el=e.target;if(!el?.closest)return;const u=sp1328User();if(!u)return;const nav=el.closest('.sidebar .nav button[data-view],.sidebar [data-merchant-section]');if(e.type==='click'&&nav){sp1328Nav=nav.dataset.merchantSection?'merchants':nav.dataset.view;queueMicrotask(()=>{sp1328Nav=''});return}const view=state.view;if(!el.closest('#viewRoot'))return;let save=false;if(view==='merchants')save=(e.type==='change'&&!!el.closest('.merchant-filter-body select,.filters select'))||(e.type==='click'&&!!el.closest('.clear-filters-btn'));if(view==='partners')save=(e.type==='change'&&!!el.closest('.filters select'))||(e.type==='click'&&!!el.closest('.clear-filters-btn'));if(view==='tasks')save=e.type==='click'&&!!el.closest('.quick-filter-btn,.nice-tabs .tab-btn');if(save){const scope=sp1328Scope(view);queueMicrotask(()=>{if(sp1328User()===u&&state.view===view&&sp1328Scope(view)===scope)sp1328SaveView(view)})}}
+d.addEventListener('click',capture,true);d.addEventListener('change',capture,true);
+})();
 </script>
