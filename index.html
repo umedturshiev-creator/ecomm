@@ -8506,8 +8506,8 @@ spSecurityStartup();
         <button class="panel-close sp-merchant-edit-close" onclick="closeMerchantEditOverlay()" aria-label="Закрыть">×</button>
       </div>
       <div class="sp-merchant-edit-body" data-merchant-form="1">
-        <div class="grid2">${requiredField('merchant',t('merchant'),m.merchant)}${requiredField('inn',t('inn'),m.inn)}${comboSelectField('city',t('city'),m.city,[...CITY_OPTIONS,...(state.appSettings?.cities||[]),...uniqueValues('city')])}${comboSelectField('businessType',t('businessType'),m.businessType,uniqueBusinessTypes())}${requiredField('contactName',t('contactName'),m.contactName)}${requiredField('phone',t('phone'),m.phone)}${managerMerchantSelect(m.manager||'')}${partnerFields}${merchantSectionField({...m,merchantSection:defaultSection},isNew)}${merchantStatusField(defaultStatus)}${optionalSelectField('priority',t('priority'),m.priority||'',settingsList('priorities',PRIORITIES))}${field('contractNumber',t('contractNumber'),m.contractNumber)}${field('contractDate',t('contractDate'),dateInputValue(m.contractDate),'date')}${merchantPaymentRatesFields(m)}${field('platform',t('platform'),m.platform||'')}</div>
-        ${logoUploadField(m)}${contractPdfUploadField(m)}${field('telegramGroupUrl',t('telegramGroupUrl'),m.telegramGroupUrl||'','url')}${requiredTextarea('product',t('product'),m.product)}${textareaField('comment',t('comments'),normalizedMerchantComment(m.comment))}
+        <div class="grid2">${requiredField('merchant',t('merchant'),m.merchant)}${requiredField('inn',t('inn'),m.inn)}${comboSelectField('city',t('city'),m.city,[...CITY_OPTIONS,...(state.appSettings?.cities||[]),...uniqueValues('city')])}${comboSelectField('businessType',t('businessType'),m.businessType,uniqueBusinessTypes())}${requiredField('contactName',t('contactName'),m.contactName)}${requiredField('phone',t('phone'),m.phone)}${managerMerchantSelect(m.manager||'')}${partnerFields}${merchantSectionField({...m,merchantSection:defaultSection},isNew)}${merchantStatusField(defaultStatus)}${optionalSelectField('priority',t('priority'),m.priority||'',settingsList('priorities',PRIORITIES))}${field('contractNumber',t('contractNumber'),m.contractNumber)}${field('contractDate',t('contractDate'),dateInputValue(m.contractDate),'date')}<div class="sp3153-rates">${merchantPaymentRatesFields(m)}</div>${field('platform',t('platform'),m.platform||'')}</div>
+        <div class="sp3153-uploads">${logoUploadField(m)}${contractPdfUploadField(m)}</div>${field('telegramGroupUrl',t('telegramGroupUrl'),m.telegramGroupUrl||'','url')}${requiredTextarea('product',t('product'),m.product)}${textareaField('comment',t('comments'),normalizedMerchantComment(m.comment))}
       </div>
       <div class="sp-merchant-edit-actions">
         <div class="sp-merchant-save-state" id="spMerchantSaveState" aria-live="polite"></div>
@@ -22728,7 +22728,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.15.2', doc=document, html=doc.documentElement;
+const V='v3.15.3', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -23035,7 +23035,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.15.2';
+const d=document,h=d.documentElement,V='v3.15.3';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23510,4 +23510,16 @@ html #spMerchantEditOverlay #spMerchantEditCard .field>.sp1327-copy{position:abs
 html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-actions{padding:8px 16px!important;gap:7px!important;flex:0 0 auto!important}
 html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-actions .btn{min-width:96px!important;min-height:32px!important;height:34px!important;padding:5px 12px!important;font-size:12px!important}
 @media(max-width:760px){html #spMerchantEditOverlay.sp-merchant-edit-overlay{padding:7px!important}html #spMerchantEditOverlay #spMerchantEditCard{width:calc(100vw - 14px)!important;max-height:calc(100dvh - 14px)!important}html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-body{padding:10px 12px!important}html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-body .grid2{grid-template-columns:1fr!important;gap:8px!important}html #spMerchantEditOverlay #spMerchantEditCard .field :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:16px!important;min-height:40px!important}html #spMerchantEditOverlay #spMerchantEditCard .field>.sp1327-copy{top:28px}html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-actions{display:flex!important;flex-wrap:wrap!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}html #spMerchantEditOverlay #spMerchantEditCard .sp-merchant-edit-actions .btn{width:auto!important;flex:1 1 85px!important;min-height:40px!important}}
+</style>
+
+<style id="sp3153-form-rows">
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-rates{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:8px}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads .logo-current{margin:0 0 4px!important;min-height:0!important;display:flex!important;gap:6px!important;align-items:center!important}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads .logo-current span{display:none!important}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads .logo-current{float:right;margin-top:-22px!important;pointer-events:none}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads .logo-current .merchant-logo,html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads .logo-current img{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;font-size:9px!important;border-radius:5px!important}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads input[type=file]{width:100%!important;min-width:0!important;max-width:100%!important}
+html #spMerchantEditOverlay #spMerchantEditCard .sp3153-rates .field{margin:0!important}
+@media(max-width:600px){html #spMerchantEditOverlay #spMerchantEditCard .sp3153-rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html #spMerchantEditOverlay #spMerchantEditCard .sp3153-uploads{grid-template-columns:1fr;gap:4px}html #spMerchantEditOverlay #spMerchantEditCard .sp3153-rates label{min-height:30px;overflow-wrap:anywhere}}
 </style>
