@@ -11866,7 +11866,7 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
 (function(){
   if(window.__spNotificationCenterV31043) return;
   window.__spNotificationCenterV31043=true;
-  var spNcFilter='all';
+  var spNcFilter='all', spNcTab='new';
   var spNcSaveTimer=null;
 
   function escHtml(v){
@@ -12117,7 +12117,7 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
     try{(Array.isArray(window.SP_CRITICAL_NOTIFICATIONS)?window.SP_CRITICAL_NOTIFICATIONS:[]).forEach(function(n){if(!n||!n.id)return;notes.push({id:String(n.id),kind:String(n.kind||'system'),cls:String(n.cls||'critical-kpi'),icon:String(n.icon||'🔴'),chip:String(n.chip||'Критично'),title:String(n.title||'Критический показатель'),text:String(n.text||''),meta:Array.isArray(n.meta)?n.meta:[],date:n.date instanceof Date?n.date:(parseDate(n.date)||new Date()),action:String(n.action||'merchant'),prefKey:'',weight:Number(n.weight||24)});});}catch(e){}
     notes=notes.filter(function(n){try{return typeof spNotificationPreferenceEnabled==='function'?spNotificationPreferenceEnabled(n.prefKey||'', 'center'):true}catch(e){return true}});
     var map={}; notes.forEach(function(n){if(!map[n.id])map[n.id]=n;});
-    return Object.values(map).sort(function(a,b){return (b.weight-a.weight)||((b.date?b.date.getTime():0)-(a.date?a.date.getTime():0));}).slice(0,80);
+    return Object.values(map).sort(function(a,b){return (b.weight-a.weight)||((b.date?b.date.getTime():0)-(a.date?a.date.getTime():0));});
   }
 
   function persistMany(ids,status){
@@ -12170,9 +12170,23 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
       }
     }catch(e){}
     var hidden=getSet('hidden');
-    return notes.filter(function(n){return !hidden.has(n.id) && !isSnoozed(n.id);});
+    return ncHistory(notes.filter(function(n){return !hidden.has(n.id) && !isSnoozed(n.id);})).filter(function(n){return !hidden.has(n.id)&&!isSnoozed(n.id);});
   }
-  function unreadCount(notes){var read=getSet('read');return notes.filter(function(n){return !read.has(n.id);}).length;}
+  function ncReturned(){return localSet('returned');}
+  function effectiveRead(){var read=getSet('read');ncReturned().forEach(function(id){read.delete(id);});return read;}
+  function unreadCount(notes){var read=effectiveRead();return notes.filter(function(n){return !read.has(n.id);}).length;}
+  function ncHistory(notes){
+    var read=getSet('read'), hidden=getSet('hidden'), now=Date.now(), cutoff=now-30*86400000, key=storageKey('history1510'), cache={};
+    if(userScope()==='guest'||!window.state||!state._loadedFromApi)return notes;
+    try{cache=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+    function allowed(n){if(n.taskId)return (state.tasks||[]).some(function(t){return String(t.id)===String(n.taskId)&&!taskDeleted(t)&&(isMineTask(t)||String(currentUser()?.login||'').toLowerCase()==='umed@smartpay.tj');});if(n.merchantId)return (state.merchants||[]).some(function(m){return String(m.id)===String(n.merchantId)&&isMineMerchant(m);});return n.kind==='system'||n.cls==='critical-kpi';}
+    var live=new Map(notes.map(function(n){return [n.id,n];}));
+    notes.forEach(function(n){if(read.has(n.id)&&!hidden.has(n.id)&&allowed(n)&&!cache[n.id])cache[n.id]={at:now,n:n};});
+    Object.keys(cache).forEach(function(id){var v=cache[id];if(!v||!v.n||hidden.has(id)||!allowed(v.n)){delete cache[id];return;}if(v.at<cutoff){v.expired=true;delete v.n.meta;v.n.text='';return;}if(!live.has(id)&&!v.expired){var n=Object.assign({},v.n);n.date=parseDate(n.date)||new Date(v.at);live.set(id,n);}});
+    var keys=Object.keys(cache).sort(function(a,b){return cache[b].at-cache[a].at;});keys.slice(500).forEach(function(id){delete cache[id];});
+    try{var raw=JSON.stringify(cache);if(localStorage.getItem(key)!==raw)localStorage.setItem(key,raw);}catch(e){}
+    return Array.from(live.values()).filter(function(n){return !cache[n.id]?.expired||!read.has(n.id);});
+  }
   function ensureUi(){
     var meta=document.querySelector('.top .meta');
     if(meta && !document.getElementById('spNotifyBtn')){
@@ -12204,18 +12218,19 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
   function renderPanel(){
     ensureUi();
     var panel=document.getElementById('spNotifyPanel'); if(!panel)return;
-    var notes=currentNotes(), read=getSet('read'), unread=unreadCount(notes), shown=filterNotes(notes);
+    var notes=currentNotes(), read=effectiveRead(), unread=unreadCount(notes), shown=filterNotes(notes).filter(function(n){return spNcTab==='read'?read.has(n.id):!read.has(n.id);});
+    shown.sort(function(a,b){return b.date-a.date||b.weight-a.weight;}); var lastGroup='';
     var unreadTaskCount=notes.filter(function(n){return n.kind==='task'&&!read.has(n.id);}).length;
     var unreadMerchantCount=notes.filter(function(n){return n.kind==='merchant'&&!read.has(n.id);}).length;
     var unreadUpdateCount=notes.filter(function(n){return n.kind==='system'&&!read.has(n.id);}).length;
     function fbtn(key,label,count,kind){var has=Number(count||0)>0;return '<button type="button" class="sp-notify-filter '+(spNcFilter===key?'active ':'')+(has?'has-unread ':'')+(kind?'kind-'+kind:'')+'" data-nc-filter="'+key+'">'+label+(has?'<span class="sp-notify-filter-count">'+(count>99?'99+':count)+'</span>':'')+'</button>';}
     var list=shown.length?shown.map(function(n){
-      var unreadCls=read.has(n.id)?'':' unread';
+      var unreadCls=read.has(n.id)?'':' unread'; var age=daysDiff(n.date), group=age===0?'Сегодня':age===1?'Вчера':'Ранее', heading=group!==lastGroup?'<div class="sp1510-group">'+group+'</div>':'';lastGroup=group;
       var smartBtns=n.smart?'<button type="button" class="sp-notify-comment" data-nc-comment="'+escHtml(n.id)+'">Комментарий</button><button type="button" class="sp-notify-task" data-nc-task="'+escHtml(n.id)+'">Задача</button><button type="button" class="sp-notify-snooze" data-nc-snooze="'+escHtml(n.id)+'">Отложить 3д</button>':'';
       var eventTime=fmtDateTime(n.date);
-      return '<article class="sp-notify-item '+escHtml(n.cls||'')+unreadCls+'" data-nc-id="'+escHtml(n.id)+'"><div class="sp-notify-item-icon">'+escHtml(n.icon||'🔔')+'</div><div class="sp-notify-item-main"><div class="sp-notify-item-top"><h4>'+escHtml(n.title)+'</h4><span class="sp-notify-chip">'+escHtml(n.chip||'Уведомление')+'</span></div>'+(eventTime?'<div class="sp-notify-event-time">🕒 '+escHtml(eventTime)+'</div>':'')+'<p>'+escHtml(n.text)+'</p><div class="sp-notify-meta">'+(n.meta||[]).map(function(x){return '<span>'+escHtml(x)+'</span>';}).join('')+'</div><div class="sp-notify-item-actions"><button type="button" class="sp-notify-open" data-nc-open="'+escHtml(n.id)+'">Открыть</button>'+smartBtns+'<button type="button" class="sp-notify-read" data-nc-read="'+escHtml(n.id)+'">Прочитано</button><button type="button" class="sp-notify-hide" data-nc-hide="'+escHtml(n.id)+'" title="Скрыть">×</button></div></div></article>';
-    }).join(''):'<div class="sp-notify-empty"><span class="emoji">🔕</span><b>Уведомлений нет</b><p>Новые задачи, дедлайны, просрочки и активность мерчантов появятся здесь.</p></div>';
-    panel.innerHTML='<div class="sp-notify-head"><div class="sp-notify-title"><div class="sp-notify-title-icon">🔔</div><div><h3>Центр уведомлений</h3><p>'+(unread?('Непрочитанных: '+unread):'Всё прочитано')+'</p></div></div><button type="button" class="sp-notify-close" data-nc-close>×</button></div><div class="sp-notify-actions">'+fbtn('all','Все',0,'')+fbtn('unread','Новые',unread,'')+fbtn('tasks','Задачи',unreadTaskCount,'task')+fbtn('merchants','Мерчанты',unreadMerchantCount,'merchant')+fbtn('updates','Обновления',unreadUpdateCount,'update')+'<button type="button" class="sp-notify-action-btn" data-nc-mark-all>Прочитать все</button></div><div class="sp-notify-list">'+list+'</div><div class="sp-notify-foot">Прочитанные уведомления синхронизируются отдельно для каждого пользователя.</div>';
+      return heading+'<article class="sp-notify-item '+escHtml(n.cls||'')+unreadCls+'" data-nc-id="'+escHtml(n.id)+'"><div class="sp-notify-item-icon">'+escHtml(n.icon||'🔔')+'</div><div class="sp-notify-item-main"><div class="sp-notify-item-top"><h4>'+escHtml(n.title)+'</h4><span class="sp-notify-chip">'+escHtml(n.chip||'Уведомление')+'</span></div>'+(eventTime?'<div class="sp-notify-event-time">🕒 '+escHtml(eventTime)+'</div>':'')+'<p>'+escHtml(n.text)+'</p><div class="sp-notify-meta">'+(n.meta||[]).map(function(x){return '<span>'+escHtml(x)+'</span>';}).join('')+'</div><div class="sp-notify-item-actions"><button type="button" class="sp-notify-open" data-nc-open="'+escHtml(n.id)+'">Открыть</button>'+smartBtns+(spNcTab==='read'?'<button type="button" class="sp-notify-read" data-nc-return="'+escHtml(n.id)+'">Вернуть в новые</button>':'<button type="button" class="sp-notify-read" data-nc-read="'+escHtml(n.id)+'">Прочитано</button>')+'<button type="button" class="sp-notify-hide" data-nc-hide="'+escHtml(n.id)+'" title="Скрыть">×</button></div></div></article>';
+    }).join(''):'<div class="sp-notify-empty"><span class="emoji">🔕</span><b>'+(spNcTab==='read'?'История пуста':'Все уведомления просмотрены')+'</b><p>'+(spNcTab==='read'?'Просмотренные уведомления появятся здесь.':'Новых уведомлений пока нет.')+'</p></div>';
+    panel.innerHTML='<div class="sp-notify-head"><div class="sp-notify-title"><div class="sp-notify-title-icon">🔔</div><div><h3>Центр уведомлений</h3><p>'+(unread?('Непрочитанных: '+unread):'Всё прочитано')+'</p></div></div><button type="button" class="sp-notify-close" data-nc-close>×</button></div><div class="sp1510-tabs"><button type="button" data-nc-tab="new" class="'+(spNcTab==='new'?'active':'')+'">Новые ('+unread+')</button><button type="button" data-nc-tab="read" class="'+(spNcTab==='read'?'active':'')+'">Просмотренные ('+(notes.length-unread)+')</button></div><div class="sp-notify-actions">'+fbtn('all','Все',0,'')+fbtn('tasks','Задачи',unreadTaskCount,'task')+fbtn('merchants','Мерчанты',unreadMerchantCount,'merchant')+fbtn('updates','Обновления',unreadUpdateCount,'update')+(spNcTab==='new'?'<button type="button" class="sp-notify-action-btn" data-nc-mark-all>Прочитать все</button>':'<button type="button" class="sp-notify-action-btn" data-nc-clear>Очистить историю</button>')+'</div><div class="sp-notify-list">'+list+'</div><div class="sp-notify-foot">Прочитанные уведомления синхронизируются отдельно для каждого пользователя.</div>';
   }
   function maybeAnnounceUpdate(notes){
     try{
@@ -12240,11 +12255,11 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
     var panel=document.getElementById('spNotifyPanel');
     if(panel&&panel.classList.contains('show'))renderPanel();
   }
-  function togglePanel(){var p=document.getElementById('spNotifyPanel');ensureUi();p=document.getElementById('spNotifyPanel');if(!p)return;if(p.classList.contains('show')){p.classList.remove('show');}else{renderPanel();p.classList.add('show');}}
+  function togglePanel(){var p=document.getElementById('spNotifyPanel');ensureUi();p=document.getElementById('spNotifyPanel');if(!p)return;if(p.classList.contains('show')){p.classList.remove('show');}else{spNcTab='new';spNcFilter='all';renderPanel();p.classList.add('show');}}
   function closePanel(){var p=document.getElementById('spNotifyPanel');if(p)p.classList.remove('show');}
-  function markRead(id){id=String(id||'');if(!id)return;var s=getSet('read');s.add(id);setKindSet('read',s);persistOne(id,'read');refresh();}
+  function markRead(id){id=String(id||'');if(!id)return;var returned=ncReturned();returned.delete(id);saveLocalSet('returned',returned);var s=getSet('read');s.add(id);setKindSet('read',s);persistOne(id,'read');refresh();}
   function hideNote(id){id=String(id||'');if(!id)return;var r=getSet('read');r.add(id);setKindSet('read',r);var h=getSet('hidden');h.add(id);setKindSet('hidden',h);persistOne(id,'hidden');refresh();}
-  function markAllRead(){var notes=currentNotes();var ids=notes.map(function(n){return n.id;});var s=getSet('read');ids.forEach(function(id){s.add(id);});setKindSet('read',s);persistMany(ids,'read');refresh();}
+  function markAllRead(){var notes=currentNotes();var ids=notes.filter(function(n){return !effectiveRead().has(n.id);}).map(function(n){return n.id;});var returned=ncReturned();ids.forEach(function(id){returned.delete(id);});saveLocalSet('returned',returned);var s=getSet('read');ids.forEach(function(id){s.add(id);});setKindSet('read',s);persistMany(ids,'read');refresh();}
   function releaseDetailHtml(rel){
     rel=rel||{};
     function section(title,icon,items,cls){
@@ -12287,6 +12302,9 @@ html[data-theme="dark"] .sp-notify-settings-card{background:linear-gradient(135d
     try{if(typeof openTaskModal==='function')openTaskModal(n.merchantId);}catch(e){try{setView('tasks');setTimeout(function(){if(typeof openTaskModal==='function')openTaskModal(n.merchantId);},180);}catch(_){}}
   }
   document.addEventListener('click',function(e){
+    var tab=e.target.closest('[data-nc-tab]');if(tab){spNcTab=tab.dataset.ncTab;spNcFilter='all';renderPanel();return;}
+    var ret=e.target.closest('[data-nc-return]');if(ret){var r=ncReturned();r.add(ret.dataset.ncReturn);saveLocalSet('returned',r);refresh();return;}
+    var clear=e.target.closest('[data-nc-clear]');if(clear){if(confirm('Очистить просмотренные уведомления?')){var r=effectiveRead(), ids=currentNotes().filter(function(n){return r.has(n.id);}).map(function(n){return n.id;}), h=getSet('hidden');ids.forEach(function(id){h.add(id);});setKindSet('hidden',h);persistMany(ids,'hidden');refresh();}return;}
     var close=e.target.closest('[data-nc-close]');if(close){closePanel();return;}
     var filter=e.target.closest('[data-nc-filter]');if(filter){spNcFilter=filter.getAttribute('data-nc-filter')||'all';renderPanel();return;}
     var all=e.target.closest('[data-nc-mark-all]');if(all){markAllRead();return;}
@@ -14750,7 +14768,7 @@ html[data-theme="dark"] .sp-interaction-main p{color:#cbd5e1}html[data-theme="da
   function myDayLevel(kind,count){count=Number(count||0);if(kind==='todayTasks')return count>=7?'critical':count>=4?'warning':count===0?'good':'normal';if(kind==='overdue')return count>=3?'critical':count>=1?'warning':'good';if(kind==='followups')return count>=6?'critical':count>=3?'warning':count===0?'good':'normal';if(kind==='inactive')return count>=8?'critical':count>=5?'warning':count===0?'good':'normal';return 'normal';}
   function myDayLevelLabel(level){return level==='critical'?tx('Критично','Хатарнок'):level==='warning'?tx('Внимание','Диққат'):level==='good'?tx('В норме','Меъёр'):'';}
   function myDayStatHtml(kind,label,count){const level=myDayLevel(kind,count),levelText=myDayLevelLabel(level);return `<div class="sp-myday-stat sp-myday-${level}" data-myday-kind="${kind}" onclick="spOpenMyDay('${kind}')"><span>${label}</span><b>${count}</b>${levelText?`<small class="sp-myday-level">${level==='critical'?'🔴 ':level==='warning'?'🟡 ':level==='good'?'🟢 ':''}${levelText}</small>`:''}</div>`;}
-  function myDaySyncCriticalNotes(d){try{const day=d.today||dateKey(new Date()),defs=[['todayTasks',d.todayTasks.length,7,'Высокая нагрузка по задачам','Задач на сегодня'],['overdue',d.overdue.length,3,'Просроченные задачи','Просрочено задач'],['followups',d.followups.length,6,'Нужно связаться','Требуют контакта'],['inactive',d.inactive.length,8,'Без активности 7+ дней','Мерчантов без активности']];window.SP_CRITICAL_NOTIFICATIONS=defs.filter(x=>myDayLevel(x[0],x[1])==='critical').map(x=>({id:`critical-kpi-${x[0]}-${day}`,kind:x[0]==='todayTasks'||x[0]==='overdue'?'task':'merchant',cls:'critical-kpi',icon:'🔴',chip:'Критично',title:x[3],text:`${x[4]}: ${x[1]}. Красная зона начинается с ${x[2]}.`,meta:['Требует внимания команды'],date:new Date(),action:x[0]==='todayTasks'||x[0]==='overdue'?'task':'merchant',prefKey:'',weight:24}));setTimeout(()=>{try{window.spNcRefreshNotificationCenter?.()}catch(_){}},40);}catch(_){ }}
+  function myDaySyncCriticalNotes(d){try{const day=d.today||dateKey(new Date()),defs=[['todayTasks',d.todayTasks.length,7,'Высокая нагрузка по задачам','Задач на сегодня'],['overdue',d.overdue.length,3,'Просроченные задачи','Просрочено задач'],['followups',d.followups.length,6,'Нужно связаться','Требуют контакта'],['inactive',d.inactive.length,8,'Без активности 7+ дней','Мерчантов без активности']];window.SP_CRITICAL_NOTIFICATIONS=defs.filter(x=>myDayLevel(x[0],x[1])==='critical').map(x=>({id:`critical-kpi-${x[0]}-count-${x[1]}`,kind:x[0]==='todayTasks'||x[0]==='overdue'?'task':'merchant',cls:'critical-kpi',icon:'🔴',chip:'Критично',title:x[3],text:`${x[4]}: ${x[1]}. Красная зона начинается с ${x[2]}.`,meta:['Требует внимания команды'],date:new Date(),action:x[0]==='todayTasks'||x[0]==='overdue'?'task':'merchant',prefKey:'',weight:24}));setTimeout(()=>{try{window.spNcRefreshNotificationCenter?.()}catch(_){}},40);}catch(_){ }}
   function showMerchantList(title,list){state.merchantSection='main';state.view='merchants';if(typeof renderManagerMerchantList_v31039==='function')return renderManagerMerchantList_v31039(title,list);const root=document.getElementById('viewRoot');if(root)root.innerHTML=`<section class="panel"><div class="panel-head"><h3>${htmlEsc(title)}</h3><button class="btn ghost" onclick="setView('dashboard')">${tx('Назад','Бозгашт')}</button></div>${merchantTable(list||[])}</section>`;}
   function showTaskList(title,list){state.view='tasks';if(typeof renderManagerTaskList_v31039==='function')return renderManagerTaskList_v31039(title,list);const root=document.getElementById('viewRoot');if(root)root.innerHTML=`<section class="panel"><div class="panel-head"><h3>${htmlEsc(title)}</h3><button class="btn ghost" onclick="setView('dashboard')">${tx('Назад','Бозгашт')}</button></div>${taskTable(list||[])}</section>`;}
   window.spOpenMyDay=function(kind){const d=myDayData();if(kind==='todayTasks')showTaskList(tx('Задачи на сегодня','Вазифаҳои имрӯз'),d.todayTasks);else if(kind==='overdue')showTaskList(tx('Просроченные задачи','Вазифаҳои муҳлатгузашта'),d.overdue);else if(kind==='followups')showMerchantList(tx('Требуют действия','Амал талаб мекунанд'),d.followups);else showMerchantList(tx('Без активности 7+ дней','Бе фаъолият 7+ рӯз'),d.inactive);};
@@ -22652,7 +22670,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.15.9', doc=document, html=doc.documentElement;
+const V='v3.15.10', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -22959,7 +22977,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.15.9';
+const d=document,h=d.documentElement,V='v3.15.10';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23541,3 +23559,5 @@ html:has(#viewRoot > .sp13-overview) .main > .top{position:sticky!important;top:
 #spPremiumToastHost .sp159-progress{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--tone);transform-origin:left;animation:sp159count linear forwards}@keyframes sp159count{to{transform:scaleX(0)}}@keyframes sp159in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){#spPremiumToastHost{bottom:calc(88px + env(safe-area-inset-bottom));right:12px}}@media(prefers-reduced-motion:reduce){#spPremiumToastHost *{animation:none!important}}html[data-sp-motion="off"] #spPremiumToastHost *{animation:none!important}
 </style><script id="sp159-audio">(function(){function unlock(){try{if(!spGetNotificationPreferences().soundEnabled)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!spPremiumToast.audio)spPremiumToast.audio=new C();if(spPremiumToast.audio.state==='suspended')spPremiumToast.audio.resume().catch(()=>{})}catch(_){}}document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock)})();</script>
+
+<style id="sp1510-notification-center">#spNotifyPanel .sp1510-tabs{display:flex;gap:6px;padding:8px 10px;background:var(--nc-card);border-bottom:1px solid var(--nc-line)}#spNotifyPanel .sp1510-tabs button{flex:1;padding:8px 5px;border:1px solid var(--nc-line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:750;cursor:pointer}#spNotifyPanel .sp1510-tabs button.active{background:var(--blue,#1766bf);color:#fff;border-color:transparent}#spNotifyPanel .sp1510-group{font-size:11px;font-weight:750;color:var(--muted);padding:4px 3px 0}#spNotifyPanel .sp-notify-item{padding:9px!important}#spNotifyPanel .sp-notify-item-actions{gap:5px!important}</style>
