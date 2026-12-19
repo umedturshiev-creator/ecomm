@@ -23634,3 +23634,42 @@ html[data-theme="dark"] #viewRoot .sp-settings-nav-btn.active .sp-settings-nav-i
 @media(max-width:850px){#viewRoot .sp-settings-hub{display:block}#viewRoot .sp-settings-side{position:static!important;margin-bottom:12px}#viewRoot .sp-settings-nav{display:flex;overflow:auto;gap:5px}#viewRoot .sp153-nav-group{display:none}#viewRoot .sp-settings-nav-btn{width:auto;flex:0 0 auto}#viewRoot .sp-settings-stage-head{padding:13px!important}#viewRoot .sp-notify-pref-master,#viewRoot .sp-notify-pref-list{grid-template-columns:1fr!important}#viewRoot .panel:has(.sp-settings-hub) .panel-head{padding:12px!important}#viewRoot .sp-settings-category .settings-card{padding:12px!important}}
 </style>
 <script id="sp31513-release">(()=>{try{if(typeof CONFIG!=='undefined')CONFIG.APP_VERSION='v3.15.13';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.13';window.SP_RELEASE_NOTES=Array.isArray(window.SP_RELEASE_NOTES)?window.SP_RELEASE_NOTES:[];if(!window.SP_RELEASE_NOTES.some(x=>x.version==='v3.15.13'))window.SP_RELEASE_NOTES.unshift({version:'v3.15.13',date:'2026-12-19T21:30:00+05:00',dateLabel:'19.12.2026',title:'Premium Settings 2.0',summary:'Обновлено оформление и порядок настроек CRM.',added:['Отдельная категория звуков.'],changed:['Персональные и административные разделы сгруппированы.','Обновлены карточки, навигация, светлая и тёмная темы.'],fixed:['Поиск по скрытым разделам настроек.']});}catch(e){console.warn(e)}})();</script>
+<style id="sp31514-settings-ux">
+#viewRoot .panel:has(.sp-settings-hub) > .panel-head{padding:10px 16px!important;min-height:54px!important;box-sizing:border-box}
+#viewRoot .panel:has(.sp-settings-hub) > .panel-head h3{font-size:17px!important}
+#viewRoot .panel:has(.sp-settings-hub) > div[style*="padding"]{padding:12px 14px!important}
+#viewRoot .sp-settings-hub{gap:12px!important;grid-template-columns:200px minmax(0,1fr)}
+#viewRoot .sp-settings-stage-head{padding:10px 14px!important;margin-bottom:10px!important;border-radius:10px!important}
+#viewRoot .sp-settings-stage-head h4{font-size:15px!important;margin:0 0 2px!important}
+#viewRoot .sp-settings-stage-head p{font-size:11px!important;margin:0!important}
+#viewRoot .sp-settings-category .settings-card,#viewRoot #personalUiSettings>.settings-card{padding:12px!important;border-radius:11px!important}
+#viewRoot .sp-settings-nav-btn{padding:6px 8px!important;min-height:35px!important}
+#viewRoot .sp-settings-nav-icon{width:25px!important;height:25px!important;font-size:13px!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row{min-height:36px!important;padding:6px 2px!important;gap:10px!important;box-sizing:border-box}
+#viewRoot .sp1511-sounds .sp1511-sound-row label,#viewRoot .sp-funnel-toggle-row label{display:flex!important;align-items:center!important;flex-direction:row!important;justify-content:flex-start!important;width:auto!important;min-width:0!important;max-width:none!important;gap:9px!important;white-space:normal!important;font-size:12px!important;font-weight:600!important;margin:0!important;padding:0!important;line-height:1.35!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row label:has(input[type=checkbox]){flex:1 1 auto!important;justify-content:space-between!important;flex-direction:row-reverse!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row:has([data-sp1511-preview]){display:grid!important;grid-template-columns:minmax(0,1fr) 108px!important;gap:12px!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row input[type=checkbox],#viewRoot .sp-funnel-toggle-row input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;position:relative!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;margin:0!important;border:1px solid #aab7c8!important;border-radius:20px!important;background:#aab7c8!important;box-shadow:none!important;cursor:pointer;vertical-align:middle!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row input[type=checkbox]:before,#viewRoot .sp-funnel-toggle-row input[type=checkbox]:before{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+#viewRoot .sp1511-sounds .sp1511-sound-row input[type=checkbox]:checked,#viewRoot .sp-funnel-toggle-row input[type=checkbox]:checked{background:#287ed9!important;border-color:#287ed9!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row input[type=checkbox]:checked:before,#viewRoot .sp-funnel-toggle-row input[type=checkbox]:checked:before{transform:translateX(14px)}
+#viewRoot .sp1511-sounds input[type=checkbox]:focus-visible,#viewRoot .sp-funnel-toggle-row input[type=checkbox]:focus-visible{outline:2px solid #3285d8!important;outline-offset:3px}
+#viewRoot .sp-funnel-toggle-row input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+#viewRoot .sp1511-sounds input[type=range]{height:20px!important;max-height:20px!important;width:auto!important;flex:1 1 auto!important}
+#viewRoot .sp1511-sounds button[data-sp1511-preview]{min-height:28px!important;height:28px!important;padding:3px 8px!important;width:108px!important;min-width:0!important;white-space:nowrap}
+#viewRoot .sp-funnel-settings-table{max-width:720px}
+#viewRoot .sp-funnel-settings-row{grid-template-columns:minmax(110px,1fr) 112px 112px!important;gap:8px!important;padding:3px 0!important;min-height:0!important}
+#viewRoot .sp-funnel-settings-row input[type=number]{height:32px!important;min-height:32px!important;padding:4px 8px!important;border-radius:8px!important;font-size:12px!important}
+#viewRoot .sp-funnel-toggle-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px!important;margin-top:12px!important}
+#viewRoot .sp-funnel-toggle-row label{border:1px solid var(--line);border-radius:8px;padding:8px!important;min-height:36px;box-sizing:border-box}
+@media(min-width:851px){
+html:has(#viewRoot .sp-settings-hub) .app,html:has(#viewRoot .sp-settings-hub) .app>.main,html:has(#viewRoot .sp-settings-hub) #viewRoot{overflow-x:clip!important;overflow-y:visible!important}
+html:has(#viewRoot .sp-settings-hub) .main > .top{position:sticky!important;top:12px!important;z-index:60!important}
+#viewRoot .panel:has(.sp-settings-hub){overflow:visible!important}
+#viewRoot .panel:has(.sp-settings-hub) > .panel-head{position:sticky!important;top:var(--sp3158-hero-top,82px)!important;z-index:40!important}
+#viewRoot .sp-settings-hub{contain:none!important}
+#viewRoot .sp-settings-side{position:sticky!important;top:calc(var(--sp3158-hero-top,82px) + var(--sp31514-head-height,60px) + 10px)!important;align-self:start;max-height:calc(100dvh - var(--sp3158-hero-top,82px) - var(--sp31514-head-height,60px) - 20px);overflow-y:auto}
+}
+@media(max-width:850px){#viewRoot .sp-settings-side{position:static!important}#viewRoot .sp-settings-category .settings-card{padding:10px!important}#viewRoot .sp-funnel-settings-row{grid-template-columns:minmax(80px,1fr) 78px 78px!important}#viewRoot .sp1511-sounds .sp1511-sound-row:has([data-sp1511-preview]){grid-template-columns:minmax(0,1fr) 92px!important;gap:7px!important}#viewRoot .sp1511-sounds button[data-sp1511-preview]{width:92px!important}}
+</style>
+<script id="sp31514-settings-release">(()=>{try{if(typeof CONFIG!=='undefined')CONFIG.APP_VERSION='v3.15.14';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.14';window.SP_RELEASE_NOTES=Array.isArray(window.SP_RELEASE_NOTES)?window.SP_RELEASE_NOTES:[];window.SP_RELEASE_NOTES.unshift({version:'v3.15.14',date:'2026-12-19T21:36:00+05:00',dateLabel:'19.12.2026',title:'Settings UX Cleanup',summary:'Компактные настройки звука и интеграций.',added:[],changed:['Уменьшены поля, переключатели и заголовки.','Закреплены шапка и навигация настроек на компьютере.'],fixed:['Исправлены размеры чекбоксов звука и интеграций.']});const root=document.querySelector('#viewRoot');if(!root)return;let head=null;const resize=new ResizeObserver(()=>{if(head)document.documentElement.style.setProperty('--sp31514-head-height',Math.ceil(head.getBoundingClientRect().height)+'px')});const bind=()=>{const next=root.querySelector('.panel:has(.sp-settings-hub) > .panel-head');if(next===head)return;resize.disconnect();head=next;if(head)resize.observe(head)};new MutationObserver(bind).observe(root,{childList:true,subtree:true});bind()}catch(e){console.warn(e)}})();</script>
