@@ -3335,7 +3335,7 @@ function spPremiumToast(title,kind='info',opts={}){
   const x=d.createElement('button');x.type='button';x.className='sp159-close';x.textContent='×';x.setAttribute('aria-label','Закрыть уведомление');x.onclick=close;
   el.append(mark,content,x);if(duration){const bar=d.createElement('span');bar.className='sp159-progress';bar.style.animationDuration=duration+'ms';el.appendChild(bar);timer=setTimeout(close,duration)}
   host.appendChild(el);
-  try{if(typeof spGetNotificationPreferences==='function'&&spGetNotificationPreferences().soundEnabled&&spPremiumToast.audio?.state==='running'){const a=spPremiumToast.audio,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=kind==='error'?330:kind==='warning'?440:660;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.16)}}catch(_){}
+  try{window.sp1511Play?.(kind,title,opts)}catch(_){}
 }
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[s]))}
@@ -14561,7 +14561,7 @@ html[data-theme="dark"] .sp-sync-center-card,html[data-theme="dark"] .sp-sync-ce
   }
 
   window.spSmartDeltaRefresh=async function(){
-    if(deltaBusy||!CONFIG.API_URL||document.hidden||spIsAnyCardOpen?.())return;
+    if(deltaBusy||!CONFIG.API_URL||(document.hidden&&!window.sp1511Background?.())||spIsAnyCardOpen?.()||document.getElementById('spMerchantEditOverlay'))return;
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
     deltaBusy=true;
     try{
@@ -16590,8 +16590,8 @@ html[data-theme="dark"] .sp-system-intro,html[data-theme="dark"] .sp-live-sync-p
       if(!lastVersion){lastVersion=remote;state.dataVersion=remote;syncLabel('Актуально · '+timeLabel());return}
       if(remote!==lastVersion)pendingVersion=remote;
       if(pendingVersion){
-        if(document.hidden){syncLabel('Есть новые данные','wait');return}
-        if(editing()){syncLabel('Есть новые данные','wait');return}
+        if(document.hidden&&!window.sp1511Background?.()){syncLabel('Есть новые данные','wait');return}
+        if(editing()||document.getElementById('spMerchantEditOverlay')){syncLabel('Есть новые данные','wait');return}
         syncLabel('Синхронизация…','wait');
         if(typeof window.spSmartDeltaRefresh==='function')await window.spSmartDeltaRefresh();
         lastVersion=pendingVersion;pendingVersion='';state.dataVersion=lastVersion;
@@ -22670,7 +22670,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.15.10', doc=document, html=doc.documentElement;
+const V='v3.15.11', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -22977,7 +22977,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.15.10';
+const d=document,h=d.documentElement,V='v3.15.11';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23561,3 +23561,22 @@ html:has(#viewRoot > .sp13-overview) .main > .top{position:sticky!important;top:
 </style><script id="sp159-audio">(function(){function unlock(){try{if(!spGetNotificationPreferences().soundEnabled)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!spPremiumToast.audio)spPremiumToast.audio=new C();if(spPremiumToast.audio.state==='suspended')spPremiumToast.audio.resume().catch(()=>{})}catch(_){}}document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock)})();</script>
 
 <style id="sp1510-notification-center">#spNotifyPanel .sp1510-tabs{display:flex;gap:6px;padding:8px 10px;background:var(--nc-card);border-bottom:1px solid var(--nc-line)}#spNotifyPanel .sp1510-tabs button{flex:1;padding:8px 5px;border:1px solid var(--nc-line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:750;cursor:pointer}#spNotifyPanel .sp1510-tabs button.active{background:var(--blue,#1766bf);color:#fff;border-color:transparent}#spNotifyPanel .sp1510-group{font-size:11px;font-weight:750;color:var(--muted);padding:4px 3px 0}#spNotifyPanel .sp-notify-item{padding:9px!important}#spNotifyPanel .sp-notify-item-actions{gap:5px!important}</style>
+
+<style id="sp1511-sound-style">
+.sp1511-sounds{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);background:var(--card)}.sp1511-sounds h4{margin:0 0 8px}.sp1511-sounds label{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0}.sp1511-sounds input[type=checkbox]{width:16px;height:16px;flex:none}.sp1511-sounds input[type=range]{flex:1;min-width:70px}.sp1511-sound-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.sp1511-sound-row:last-child{border:0}.sp1511-sounds .btn{padding:5px 9px!important;min-height:30px!important;font-size:11px!important}.sp1511-sounds small{color:var(--muted);font-size:11px;display:block;margin-top:8px;line-height:1.4}
+</style><script id="sp1511-sounds">(function(){'use strict';
+const tr=(ru,tj)=>state.lang==='tj'?tj:ru;
+const categories={info:['Новые уведомления','Огоҳиҳои нав'],success:['Успешные действия','Амалҳои муваффақ'],task:['Новые задачи','Вазифаҳои нав'],reminder:['Напоминания','Ёдраскуниҳо'],warning:['Предупреждения и ошибки','Огоҳиҳо ва хатоҳо'],copy:['Копирование','Нусхабардорӣ']};
+function key(){const u=currentUser?.();return u?.login?'sp1511_sound_'+String(u.login).trim().toLowerCase():null}
+function prefs(){let x={};try{const k=key();if(k)x=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(_){};return {volume:Math.max(0,Math.min(100,Number.isFinite(x.volume)?x.volume:40)),background:x.background!==false,quiet:x.quiet===true,categories:{info:true,success:false,task:true,reminder:true,warning:true,copy:false,...x.categories}}}
+function save(x){const k=key();if(k)try{localStorage.setItem(k,JSON.stringify(x))}catch(_){} }
+window.sp1511Background=()=>{try{return !!currentUser?.()&&spGetNotificationPreferences().soundEnabled&&prefs().background&&!prefs().quiet&&prefs().volume>0}catch(_){return false}};
+const notes={info:[660,880],success:[523,784],task:[587,587,880],reminder:[784,659],warning:[392,294],copy:[1050]};let end=0;
+async function play(cat,preview=false){try{if(!currentUser?.())return false;const p=prefs();if(!preview&&(!spGetNotificationPreferences().soundEnabled||p.quiet||!p.categories[cat]||(document.hidden&&!p.background)))return false;if(!p.volume)return false;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;let a=spPremiumToast.audio;if(!a&&preview)a=spPremiumToast.audio=new C();if(!a)return false;if(a.state==='suspended'&&preview)await a.resume();if(a.state!=='running')return false;if(a.currentTime<end&&!preview)return false;const seq=notes[cat]||notes.info;const start=Math.max(a.currentTime+.015,end);if(start-a.currentTime>1)return false;seq.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=start+i*.14,d=cat==='copy'?.055:.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.12*p.volume/100),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.01);o.onended=()=>{o.disconnect();g.disconnect()}});end=start+seq.length*.14;return true}catch(_){return false}}
+window.sp1511Play=(kind,title,opts={})=>{const k=String(opts.key||''),t=String(title||'');const cat=/скопирован|нусхабардор|copied/i.test(t)?'copy':k.startsWith('task:deadline')?'reminder':k.startsWith('task:new')?'task':kind==='error'||kind==='warning'?'warning':k.startsWith('merchant:')?'info':kind==='success'?'success':kind==='task'?'task':'info';return play(cat)};
+const previous=window.notificationPreferencesSettingsHtml;
+if(typeof previous==='function')window.notificationPreferencesSettingsHtml=function(){const p=prefs();return previous.apply(this,arguments)+`<div class="sp1511-sounds"><h4>${tr('Звуки уведомлений','Садои огоҳиҳо')}</h4><div class="sp1511-sound-row"><label for="sp1511-volume">${tr('Громкость','Баландии садо')}</label><input id="sp1511-volume" type="range" min="0" max="100" step="5" value="${p.volume}"><span id="sp1511-volume-label">${p.volume}%</span></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="background" ${p.background?'checked':''}>${tr('Звук в фоне','Садо дар замина')}</label></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="quiet" ${p.quiet?'checked':''}>${tr('Не беспокоить','Халал нарасонед')}</label></div>${Object.entries(categories).map(([k,v])=>`<div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-category="${k}" ${p.categories[k]?'checked':''}>${tr(...v)}</label><button type="button" class="btn ghost" data-sp1511-preview="${k}">${tr('Прослушать','Гӯш кардан')}</button></div>`).join('')}<small>${tr('Включите «Звук уведомлений» выше. Фоновый звук возможен, пока CRM открыта и браузер не приостановил вкладку. Настройки звука сохраняются на этом устройстве.','«Садои огоҳиҳо»-ро фаъол кунед. Садо дар замина ҳангоми кушода будани CRM имконпазир аст. Танзимот дар ин дастгоҳ сабт мешавад.')}</small><small id="sp1511-preview-status" role="status"></small></div>`};
+document.addEventListener('input',e=>{if(e.target.id!=='sp1511-volume')return;const p=prefs();p.volume=Number(e.target.value);save(p);const l=document.getElementById('sp1511-volume-label');if(l)l.textContent=p.volume+'%'});
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest?.('.sp1511-sounds'))return;const p=prefs(),k=el.dataset.sp1511Setting,c=el.dataset.sp1511Category;if(k==='background'||k==='quiet')p[k]=el.checked;else if(Object.hasOwn(categories,c))p.categories[c]=el.checked;else return;save(p)});
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-sp1511-preview]');if(!b)return;const ok=await play(b.dataset.sp1511Preview,true);const l=document.getElementById('sp1511-preview-status');if(l)l.textContent=ok?tr('Тестовый сигнал','Садои санҷишӣ'):tr('Звук недоступен. Проверьте громкость и разрешения браузера.','Садо дастрас нест. Танзимотро санҷед.')});
+})();</script>
