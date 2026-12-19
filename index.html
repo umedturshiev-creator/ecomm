@@ -3073,7 +3073,7 @@ html[data-theme="dark"] .task-work-btn{background:#33230b!important;border-color
       <button data-view="analytics">📈 <span data-i18n="analytics">Аналитика</span></button>
       <button data-view="more" class="more-nav-btn">☰ <span data-i18n="more">Еще</span></button>
       <button data-view="history">🕘 <span data-i18n="history">История</span></button>
-      <button data-view="system" id="spSystemNavButton">🛡️ <span data-i18n="system">Система</span></button>
+      <button hidden data-view="system" id="spSystemNavButton">🛡️ <span data-i18n="system">Система</span></button>
     </div>
     
   </aside>
@@ -4923,7 +4923,7 @@ function renderMore(){
     ${canAccessPartners()?`<button class="more-card" onclick="setView('partners')"><b>🤝 ${t("partners")}</b><span>Партнеры, привлеченные мерчанты и партнерская аналитика.</span></button>`:""}
     <button class="more-card" onclick="setView('analytics')"><b>📈 ${t("analytics")}</b><span>Общая аналитика по мерчантам, менеджерам, статусам и договорам.</span></button>
     <button class="more-card" onclick="setView('history')"><b>🕘 ${t("history")}</b><span>Журнал действий, изменений и активности пользователей.</span></button>
-    ${spCanOpenSystemView()?`<button class="more-card" onclick="setView('system')"><b>🛡️ ${t("system")}</b><span>Состояние сервисов CRM и контроль резервных копий.</span></button>`:""}
+    
     <button class="more-card" onclick="setView('settings')"><b>⚙️ ${t("settings")}</b><span>Пользователи, справочники, менеджеры, статусы и Telegram.</span></button>
     <button class="more-card" onclick="setView('instructions')"><b>❔ ${t("instructions")}</b><span>Подробное описание всех разделов, кнопок и сценариев работы.</span></button>
   </div></div></section>`;
@@ -5590,8 +5590,14 @@ function historyTargetIcon(x){
   return '✏️';
 }
 function renderHistory(){
-  const list=state.history||[];
-  qs("#viewRoot").innerHTML=`<section class="panel"><div class="panel-head"><h3>${t("history")}</h3></div>${!list.length?`<div class="empty-state"><div class="empty-icon">📭</div><h3>${t("noData")}</h3><p>По выбранному фильтру ничего не найдено.<br>Попробуйте изменить фильтр или очистить поиск.</p></div>`:`<div class="table-wrap"><table class="sp-history-table"><thead><tr><th>${t("date")}</th><th>${t("user")}</th><th>${t("action")}</th><th>${t("object")}</th><th>${t("details")}</th></tr></thead><tbody>${list.map(x=>{const target=historyTargetLabel(x);return `<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td><div class="sp-history-action"><b>${esc(tr(x.action))}</b><span>${historyTargetIcon(x)} ${esc(tr(target))}</span></div></td><td><span class="sp-history-object">${esc(tr(x.object||target))}</span></td><td class="history-details">${esc(tr(x.details))}</td></tr>`}).join("")}</tbody></table></div>`}</section>`;
+  const root=qs('#viewRoot'),list=visibleHistoryForCurrentUser(state.history||[]),tx=(ru,tj)=>state.lang==='tj'?tj:ru;
+  const user=String(currentUser()?.login||'');const h=window.sp322HistoryState||{};const f=window.sp322HistoryState=h.user===user?h:{user,q:'',who:'',action:'',from:'',to:'',page:1};
+  const dateKey=v=>{const s=String(v||'');let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=s.match(/^(\d{2})[.\/](\d{2})[.\/](\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+  const opts=(key,all)=>'<option value="">'+esc(all)+'</option>'+[...new Set(list.map(x=>String(x[key]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>'<option value="'+esc(v)+'">'+esc(key==='action'?tr(v):v)+'</option>').join('');
+  root.innerHTML=`<section class="panel sp322-history"><div class="panel-head"><div><h3>${t('history')} · ${tx('Журнал действий','Сабти амалҳо')}</h3><small>${tx('События и изменения в CRM','Ҳодисаҳо ва тағйирот дар CRM')}</small></div><b id="sp322-count"></b></div><div class="sp322-filters"><input id="sp322-q" type="search" placeholder="${tx('Поиск по истории…','Ҷустуҷӯ дар таърих…')}"><select id="sp322-who">${opts('user',tx('Все сотрудники','Ҳамаи кормандон'))}</select><select id="sp322-action">${opts('action',tx('Все действия','Ҳамаи амалҳо'))}</select><label>${tx('С','Аз')} <input id="sp322-from" type="date"></label><label>${tx('По','То')} <input id="sp322-to" type="date"></label><button type="button" class="btn" id="sp322-reset">${tx('Сбросить','Тоза кардан')}</button></div><div class="table-wrap"><table class="sp-history-table"><thead><tr><th>${t('date')}</th><th>${t('user')}</th><th>${t('action')}</th><th>${t('object')}</th><th>${t('details')}</th></tr></thead><tbody id="sp322-rows"></tbody></table></div><div class="sp322-pages"><button type="button" class="btn" id="sp322-prev">←</button><span id="sp322-page"></span><button type="button" class="btn" id="sp322-next">→</button></div></section>`;
+  const get=k=>root.querySelector('#sp322-'+k);const fields=['q','who','action','from','to'];
+  function draw(){const q=f.q.trim().toLocaleLowerCase();const rows=list.filter(x=>{const d=dateKey(x.date);return (!f.who||String(x.user)===f.who)&&(!f.action||String(x.action)===f.action)&&(!f.from||(d&&d>=f.from))&&(!f.to||(d&&d<=f.to))&&(!q||[x.date,x.user,x.action,x.object,x.details,historyTargetLabel(x),tr(x.action),tr(x.details)].join(' ').toLocaleLowerCase().includes(q))}).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date)));const pages=Math.max(1,Math.ceil(rows.length/40));f.page=Math.min(pages,Math.max(1,f.page));let day=null;get('rows').innerHTML=rows.slice((f.page-1)*40,f.page*40).map(x=>{const d=dateKey(x.date)||tx('Дата не указана','Сана нест'),target=historyTargetLabel(x),head=d!==day?`<tr class="sp322-day"><td colspan="5">${esc(d)}</td></tr>`:'';day=d;return head+`<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td><div class="sp-history-action"><b>${esc(tr(x.action))}</b></div></td><td><span class="sp-history-object">${historyTargetIcon(x)} ${esc(tr(target))}</span></td><td class="history-details">${esc(tr(x.details))}</td></tr>`}).join('')||`<tr><td colspan="5">${tx('Нет записей по фильтрам','Сабт нест')}</td></tr>`;get('count').textContent=rows.length+' / '+list.length;get('page').textContent=f.page+' / '+pages;get('prev').disabled=f.page<=1;get('next').disabled=f.page>=pages;}
+  fields.forEach(k=>{const n=get(k);n.value=f[k];n.addEventListener(k==='q'?'input':'change',()=>{f[k]=n.value;f.page=1;draw()})});get('reset').onclick=()=>{fields.forEach(k=>{f[k]='';get(k).value=''});f.page=1;draw()};get('prev').onclick=()=>{f.page--;draw()};get('next').onclick=()=>{f.page++;draw()};draw();
 }
 
 function renderInstructions(){
@@ -16231,7 +16237,8 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
     ['contracts','📄','Договоры','Поиск мерчантов при создании договора.'],
     ['funnel','🚦','Воронка подключения','Сроки этапов и критические зоны.'],
     ['telegram','✈️','Telegram','Группа руководства и личные уведомления сотрудников.'],
-    ['integrations','🔗','Интеграции','Внешние сервисы.']
+    ['integrations','🔗','Интеграции','Внешние сервисы.'],
+    ['system','🛡️','Система','Мониторинг CRM, резервные копии и активные пользователи.']
   ];
   let building=false,observer=null;
   function key(){try{return 'sp_settings_section_'+String(currentUser?.()?.login||'user').toLowerCase()}catch(_){return 'sp_settings_section'}}
@@ -16282,6 +16289,8 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
         if(node.classList?.contains('sp-settings-category'))return;
         const sec=classify(node);const target=grid.querySelector('.sp-settings-category[data-section="'+sec+'"]');if(target)target.appendChild(node);
       });
+      const sys=grid.querySelector('.sp-settings-category[data-section="system"]');
+      if(sys){const allowed=typeof window.spCanOpenSystemView==='function'&&window.spCanOpenSystemView();let card=sys.querySelector('.sp322-system-card');if(!allowed&&card)card.remove();if(allowed&&!card){card=document.createElement('div');card.className='settings-card sp322-system-card';card.innerHTML='<h4>Системный контроль</h4><p>Мониторинг сервисов, резервные копии и активные пользователи — согласно вашим правам доступа.</p><button type="button" class="btn" onclick="if(window.spCanOpenSystemView())setView(\'system\')">Открыть системный контроль →</button>';sys.append(card)}}
       const sound=grid.querySelector('.sp1511-sounds');
       const soundToggle=grid.querySelector('[name="notify_soundEnabled"]')?.closest('.sp-notify-pref-item');
       if(sound&&soundToggle&&!sound.contains(soundToggle))sound.insertBefore(soundToggle,sound.querySelector('.sp1511-sound-row'));
@@ -16458,7 +16467,7 @@ html[data-theme="dark"] .sp-system-intro,html[data-theme="dark"] .sp-live-sync-p
     if(can('system'))cards.push(systemCard(cache.systemStatus||null));
     if(can('backup'))cards.push(backupCard(cache.backupStatus||null));
     if(can('active'))cards.push(activeUsersCard(cache.activeUsers||null));
-    root.innerHTML=`<div class="sp-system-page"><section class="sp-system-intro"><div class="sp-system-intro-main"><span class="sp-system-intro-icon">🛡️</span><div><h3>Системный контроль</h3><p>Здесь собраны техническое состояние CRM, резервные копии и активные пользователи. Содержимое карточек обновляется только по вашему запросу.</p></div></div><span class="sp-system-manual-badge">Обновление по запросу</span></section>${cards.length?`<div class="sp-system-grid">${cards.join('')}</div>`:`<div class="sp-system-noaccess"><b>Нет доступа к системным функциям</b><span>Права на системные функции выдаются владельцем в Настройках → Спецдоступ.</span></div>`}</div>`;
+    root.innerHTML=`<div class="sp-system-page"><section class="sp-system-intro"><div class="sp-system-intro-main"><span class="sp-system-intro-icon">🛡️</span><div><h3>Системный контроль</h3><p>Здесь собраны техническое состояние CRM, резервные копии и активные пользователи. Содержимое карточек обновляется только по вашему запросу.</p></div></div><div><button type="button" class="btn" onclick="setView('settings')">← Настройки</button> <span class="sp-system-manual-badge">Обновление по запросу</span></div></section>${cards.length?`<div class="sp-system-grid">${cards.join('')}</div>`:`<div class="sp-system-noaccess"><b>Нет доступа к системным функциям</b><span>Права на системные функции выдаются владельцем в Настройках → Спецдоступ.</span></div>`}</div>`;
     const title=document.getElementById('pageTitle'),sub=document.getElementById('pageSub');if(title)title.textContent='Система';if(sub)sub.textContent=state?.lang==='tj'?'Назорати техникии CRM ва корбарони фаъол':'Техническое состояние CRM, резервные копии и активные пользователи';
   };
   window.spRefreshSystemSection=async function(kind,btn){
@@ -16484,7 +16493,7 @@ html[data-theme="dark"] .sp-system-intro,html[data-theme="dark"] .sp-live-sync-p
   };
   window.spSyncSystemNav=function(){
     const btn=document.getElementById('spSystemNavButton');if(!btn)return;
-    const show=spCanOpenSystemView();btn.style.display=show?'':'none';
+    const show=spCanOpenSystemView();btn.style.display='none';
     if(!show&&state?.view==='system'){state.view='dashboard';try{render()}catch(_){}}
   };
   const prevRender=window.render;
@@ -23725,8 +23734,8 @@ const tr=(ru,tj)=>state.lang==='tj'?tj:ru;
 const user=()=>{try{return !d.body.classList.contains('login-open')&&spSecurityToken()?String(currentUser()?.login||'').trim().toLowerCase():''}catch(e){return ''}};
 const key=()=>{const u=user();return u?'sp321.recent:'+u:null};
 const find=id=>(state.merchants||[]).find(m=>String(m.id)===String(id));
-function read(){try{const k=key(),a=k?JSON.parse(localStorage.getItem(k)||'[]'):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(x.at)).slice(0,10):[]}catch(e){return []}}
-function save(a){const k=key();if(!k)return false;try{localStorage.setItem(k,JSON.stringify(a.slice(0,10)));return true}catch(e){return false}}
+function read(){try{const k=key(),a=k?JSON.parse(localStorage.getItem(k)||'[]'):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(x.at)).slice(0,4):[]}catch(e){return []}}
+function save(a){const k=key();if(!k)return false;try{localStorage.setItem(k,JSON.stringify(a.slice(0,4)));return true}catch(e){return false}}
 let expanded=false,last='',lastUser='';
 function make(tag,cls,text){const n=d.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n}
 function render(){const u=user();if(u!==lastUser){expanded=false;lastUser=u}const items=u?read().map(x=>({x,m:find(x.id)})).filter(x=>x.m):[];const sig=JSON.stringify([u,state.lang,expanded,items.map(({x,m})=>[x.id,x.at,m.merchant,m.logoUrl])]);box.hidden=!u;if(sig===last)return;last=sig;box.replaceChildren();if(!u)return;
@@ -23738,3 +23747,6 @@ let queued=false;function schedule(){if(queued)return;queued=true;requestAnimati
 try{CONFIG.APP_VERSION='v3.15.21';const v=d.querySelector('.app-version');if(v)v.textContent='v3.15.21';window.SP_RELEASE_NOTES.unshift({version:'v3.15.21',date:'2026-12-20',dateLabel:'20.12.2026',title:'Recent Merchants',summary:'Последние 10 просмотренных мерчантов.',added:['Персональная история просмотров в боковом меню.'],changed:[],fixed:[]})}catch(e){console.warn(e)}
 })();
 </script>
+
+<style id="sp322-style">#spSystemNavButton{display:none!important}.sp322-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}.sp322-filters input,.sp322-filters select{width:auto;min-width:100px;max-width:240px;font-size:12px}.sp322-filters input[type=search]{flex:1;max-width:none}.sp322-filters label{display:flex;align-items:center;gap:4px;font-size:12px}.sp322-day td{background:var(--bg,#edf2f8);font-weight:700;color:var(--text);padding:7px 12px!important}.sp322-pages{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px}.sp322-history .history-details{white-space:pre-wrap;overflow-wrap:anywhere}.sp322-history .sp-history-table{min-width:720px}</style>
+<script id="sp322-release">(()=>{try{CONFIG.APP_VERSION='v3.15.22';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.22';window.SP_RELEASE_NOTES.unshift({version:'v3.15.22',date:'2026-12-20',dateLabel:'20.12.2026',title:'History & System',summary:'Четыре недавних мерчанта, фильтры истории и системный контроль в настройках.',added:['Поиск, фильтры и страницы журнала действий.'],changed:['Система доступна через настройки.'],fixed:[]})}catch(e){console.warn(e)}})();</script>
