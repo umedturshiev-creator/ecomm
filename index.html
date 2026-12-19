@@ -10862,97 +10862,7 @@ html[data-theme="dark"] .merchant-comment-secondary{color:#93c5fd!important}html
 }
 @media(max-width:900px){.sp-col-resizer{display:none!important}}
 </style>
-<script id="sp-merchant-column-resize-v31115-script">
-(function(){
-  const STORAGE_KEY='SmartPayCRM_MerchantColumnWidths_v1';
-  const MIN_WIDTH=70;
-  const MAX_WIDTH=620;
-  let drag=null;
-  let attachTimer=null;
 
-  function columnKeys(){
-    const keys=['merchant','inn','city','contacts','manager'];
-    try{if(typeof canAccessPartners==='function'&&canAccessPartners())keys.push('partner');}catch(_){ }
-    keys.push('product','status','priority','contract','comments','actions');
-    return keys;
-  }
-  function readSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{};}catch(_){return {};}}
-  function writeSaved(v){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(v||{}));}catch(_){}}
-  function merchantTable(){return document.querySelector('.merchants-panel #merchantTableHost > .merchant-table-wrap > table');}
-  function ensureColgroup(table,count){
-    let cg=table.querySelector(':scope > colgroup.sp-resize-colgroup');
-    if(!cg){cg=document.createElement('colgroup');cg.className='sp-resize-colgroup';table.insertBefore(cg,table.firstChild);}
-    while(cg.children.length<count)cg.appendChild(document.createElement('col'));
-    while(cg.children.length>count)cg.lastElementChild.remove();
-    return cg;
-  }
-  function naturalWidths(table,ths){
-    const saved=table.__spNaturalWidths;
-    if(Array.isArray(saved)&&saved.length===ths.length)return saved;
-    const arr=ths.map(th=>Math.max(MIN_WIDTH,Math.round(th.getBoundingClientRect().width||th.offsetWidth||100)));
-    table.__spNaturalWidths=arr;
-    return arr;
-  }
-  function setColumnWidth(table,index,width,persist=true){
-    const ths=[...table.querySelectorAll(':scope > thead > tr:first-child > th')];
-    if(index<0||index>=ths.length)return;
-    const keys=columnKeys();
-    const w=Math.max(MIN_WIDTH,Math.min(MAX_WIDTH,Math.round(Number(width)||MIN_WIDTH)));
-    const cg=ensureColgroup(table,ths.length);
-    const col=cg.children[index];
-    if(col){col.style.width=w+'px';col.style.minWidth=w+'px';}
-    ths[index].style.width=w+'px';ths[index].style.minWidth=w+'px';ths[index].style.maxWidth=w+'px';
-    table.querySelectorAll(':scope > tbody > tr').forEach(tr=>{const td=tr.children[index];if(td){td.style.width=w+'px';td.style.minWidth=w+'px';td.style.maxWidth=w+'px';}});
-    const widths=[...cg.children].map((c,i)=>parseFloat(c.style.width)||ths[i]?.getBoundingClientRect().width||100);
-    const total=Math.max(900,Math.round(widths.reduce((a,b)=>a+b,0)));
-    table.style.width=total+'px';table.style.minWidth=total+'px';
-    if(persist&&keys[index]){const data=readSaved();data[keys[index]]=w;writeSaved(data);}
-  }
-  function applySaved(table){
-    const ths=[...table.querySelectorAll(':scope > thead > tr:first-child > th')];
-    if(!ths.length)return;
-    const keys=columnKeys(),data=readSaved();
-    ensureColgroup(table,ths.length);
-    naturalWidths(table,ths);
-    keys.forEach((key,i)=>{if(i<ths.length&&Number(data[key])>0)setColumnWidth(table,i,Number(data[key]),false);});
-  }
-  function resetColumn(table,index){
-    const ths=[...table.querySelectorAll(':scope > thead > tr:first-child > th')];
-    const keys=columnKeys(),base=naturalWidths(table,ths)[index]||100;
-    if(keys[index]){const data=readSaved();delete data[keys[index]];writeSaved(data);}
-    setColumnWidth(table,index,base,false);
-  }
-  function attach(){
-    if(window.innerWidth<=900)return;
-    const table=merchantTable();if(!table)return;
-    const ths=[...table.querySelectorAll(':scope > thead > tr:first-child > th')];if(!ths.length)return;
-    applySaved(table);
-    ths.forEach((th,index)=>{
-      if(th.querySelector(':scope > .sp-col-resizer'))return;
-      const h=document.createElement('span');
-      h.className='sp-col-resizer';h.title='Потяните, чтобы изменить ширину. Двойной клик — сбросить.';
-      h.setAttribute('aria-hidden','true');
-      h.addEventListener('pointerdown',e=>{
-        if(e.button!==0)return;e.preventDefault();e.stopPropagation();
-        const rect=th.getBoundingClientRect();drag={table,index,startX:e.clientX,startW:rect.width,handle:h};
-        h.classList.add('is-dragging');document.body.classList.add('sp-column-resizing');
-        try{h.setPointerCapture(e.pointerId);}catch(_){ }
-      });
-      h.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();resetColumn(table,index);});
-      th.appendChild(h);
-    });
-  }
-  function endDrag(){if(!drag)return;drag.handle?.classList.remove('is-dragging');document.body.classList.remove('sp-column-resizing');drag=null;}
-  document.addEventListener('pointermove',e=>{if(!drag)return;const w=drag.startW+(e.clientX-drag.startX);setColumnWidth(drag.table,drag.index,w,true);},true);
-  document.addEventListener('pointerup',endDrag,true);
-  document.addEventListener('pointercancel',endDrag,true);
-  function schedule(){clearTimeout(attachTimer);attachTimer=setTimeout(attach,60);}
-  const obs=new MutationObserver(schedule);
-  document.addEventListener('DOMContentLoaded',()=>{try{obs.observe(document.body,{childList:true,subtree:true});}catch(_){ }schedule();});
-  window.addEventListener('resize',schedule,{passive:true});
-  try{if(window.CONFIG)CONFIG.APP_VERSION='v3.11.15-column-resize';}catch(_){ }
-})();
-</script>
 
 
 <script id="sp-version-v31129">try{if(window.CONFIG)CONFIG.APP_VERSION='v3.11.29-fast-data-load';}catch(_){}</script>
@@ -23751,7 +23661,7 @@ let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMic
 @media(max-width:650px){#viewRoot #spMailOauthSettings .sp-mail-oauth-grid{grid-template-columns:1fr!important}#viewRoot .sp318-tools input{flex-basis:120px}}
 </style>
 <script id="sp31518-settings-polish-js">(()=>{try{
-CONFIG.APP_VERSION='v3.15.18';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.18';window.SP_RELEASE_NOTES.unshift({version:'v3.15.18',date:'2026-12-19',dateLabel:'19.12.2026',title:'Final Settings Polish',summary:'Отдельные разделы договоров и Gmail, компактные справочники.',added:['Вкладка Договоры.','Поиск и редактирование городов, приоритетов и причин задержки.'],changed:['Gmail перенесён в Интеграции.'],fixed:[]});
+CONFIG.APP_VERSION='v3.15.19';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.19';window.SP_RELEASE_NOTES.unshift({version:'v3.15.19',date:'2026-12-19',dateLabel:'19.12.2026',title:'Final Settings Polish',summary:'Отдельные разделы договоров и Gmail, компактные справочники.',added:['Вкладка Договоры.','Поиск и редактирование городов, приоритетов и причин задержки.'],changed:['Gmail перенесён в Интеграции.'],fixed:[]});
 const root=document.querySelector('#viewRoot');if(!root)return;
 const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const button=(txt,fn)=>{const n=make('button','btn ghost',txt);n.type='button';n.addEventListener('click',fn);return n};
@@ -23769,3 +23679,29 @@ function editor(source,card){
 function mount(){const section=root.querySelector('.sp-settings-category[data-section="directories"]');if(!section||section.querySelector('.sp318-directory'))return;const sources=defs.map(d=>section.querySelector('textarea[name="'+d[0]+'"]'));if(sources.some(x=>!x))return;const cards=sources.map(x=>x.closest('.settings-card'));if(cards.some(x=>!x))return;const holder=make('div','settings-card sp318-directory');holder.append(make('h4','','Дополнительные справочники'));const tabs=make('div','sp318-tabs');holder.append(tabs);section.insertBefore(holder,cards[0]);const buttons=defs.map((d,i)=>button(d[1],()=>show(i)));buttons.forEach(b=>tabs.append(b));cards.forEach((card,i)=>{holder.append(card);editor(sources[i],card)});function show(i){selected=i;cards.forEach((c,j)=>{c.hidden=i!==j;buttons[j].classList.toggle('active',i===j)})}show(selected)}
 let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;mount()})}).observe(root,{childList:true,subtree:true});mount();
 }catch(e){console.warn('Final Settings Polish',e)}})();</script>
+
+<style id="sp319-smart-tables">
+.sp319-dialog{border:1px solid var(--line,#ccd7e5);border-radius:18px;background:var(--card,#fff);color:var(--text,#17263b);width:min(480px,92vw);max-height:85vh;padding:18px;box-shadow:0 20px 70px #0005}.sp319-dialog::backdrop{background:#08182b88}.sp319-dialog header,.sp319-dialog footer,.sp319-line{display:flex;align-items:center;gap:8px}.sp319-dialog header strong,.sp319-line label{flex:1}.sp319-dialog footer{justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.sp319-line{padding:7px 0;border-bottom:1px solid var(--line,#dce5ee)}.sp319-line input[type=checkbox]{width:17px!important;height:17px!important;min-width:17px!important;flex:none}.sp319-line input[type=number]{width:80px!important;min-width:0!important;padding:5px!important}.sp319-line button{padding:5px 8px!important}.sp319-list{max-height:49vh;overflow:auto}.sp319-dialog h3{margin:0}.sp319-dialog small{display:block;margin:8px 0;color:var(--muted,#64748b)}html[data-theme=dark] .sp319-dialog{background:#14263d;color:#e5efff}
+@media(min-width:901px){#merchantTableHost table.sp319-table{table-layout:fixed!important}#merchantTableHost table.sp319-table .sp319-hidden{display:none!important}#merchantTableHost table.sp319-table.sp319-pin [data-sp319-key=merchant]{position:sticky!important;left:0!important;z-index:4!important;background:var(--sp319-bg,#fff)!important;box-shadow:2px 0 5px #0001}#merchantTableHost table.sp319-table.sp319-pin thead [data-sp319-key=merchant]{z-index:24!important}#merchantTableHost .sp319-resizer{position:absolute;right:0;top:0;height:100%;width:8px;cursor:col-resize;touch-action:none;z-index:25}#merchantTableHost .sp319-resizer:hover{background:#4296e766}}
+@media(max-width:900px){.sp319-open{display:none!important}}
+</style>
+<script id="sp319-smart-tables-script">
+(()=>{'use strict';
+const selector='#viewRoot .merchants-panel #merchantTableHost > .merchant-table-wrap > table';
+const defaults=['merchant','inn','city','contacts','manager','partner','product','status','priority','contract','comments','actions'];
+const key=()=>{try{return 'sp319.columns.'+String(currentUser()?.login||'').toLowerCase()}catch(e){return 'sp319.columns.'}};
+function read(){try{return JSON.parse(localStorage.getItem(key())||'{}')||{}}catch(e){return {}}}
+function save(p){try{localStorage.setItem(key(),JSON.stringify(p))}catch(e){}}
+function keys(){return defaults.filter(k=>k!=='partner'||canAccessPartners())}
+function order(p,ks){return ['merchant',...(Array.isArray(p.order)?p.order:[]).filter((k,i,a)=>ks.includes(k)&&k!=='merchant'&&k!=='actions'&&a.indexOf(k)===i),...ks.filter(k=>k!=='merchant'&&k!=='actions'&&!(p.order||[]).includes(k)),'actions']}
+const width=w=>Math.max(70,Math.min(620,Math.round(Number(w)||100)));
+function bg(el){let x=el;while(x){const c=getComputedStyle(x).backgroundColor;if(c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;x=x.parentElement}return document.documentElement.dataset.theme==='dark'?'#14263d':'#fff'}
+function apply(table,p){if(innerWidth<=900)return;const meta=table._sp319;if(!meta)return;const ord=order(p,meta.keys),hidden=Array.isArray(p.hidden)?p.hidden:[];const widths=p.widths||{};let sum=0;for(const k of ord){const w=width(widths[k]||meta.widths[k]);const off=hidden.includes(k)&&k!=='merchant'&&k!=='actions';const col=meta.cols[k];col.style.width=w+'px';col.style.display=off?'none':'';meta.cg.append(col);for(const row of meta.rows){const cell=row[k];cell.classList.toggle('sp319-hidden',off);cell.style.setProperty('width',w+'px','important');cell.style.setProperty('min-width',w+'px','important');cell.style.setProperty('max-width',w+'px','important');cell.parentElement.append(cell)}if(!off)sum+=w}table.style.setProperty('width',sum+'px','important');table.style.setProperty('min-width',sum+'px','important');table.classList.toggle('sp319-pin',p.pin!==false);}
+function setup(table){const ks=keys(),rows=[...table.rows];if(!rows.length||rows.some(r=>r.cells.length!==ks.length))return;const widths={},labels={},cols={};const cg=document.createElement('colgroup');const maps=rows.map((r,i)=>Object.fromEntries([...r.cells].map((c,j)=>{const k=ks[j];c.dataset.sp319Key=k;if(i===0){widths[k]=width(c.getBoundingClientRect().width);labels[k]=c.textContent.trim();cols[k]=document.createElement('col');cg.append(cols[k]);}if(k==='merchant')c.style.setProperty('--sp319-bg',bg(c));return [k,c]})));table.prepend(cg);table._sp319={keys:ks,rows:maps,widths,labels,cols,cg};table.classList.add('sp319-table');for(const k of ks){const th=maps[0][k],h=document.createElement('span');h.className='sp319-resizer';h.title='Изменить ширину столбца';h.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const x=e.clientX,w=th.getBoundingClientRect().width,p=read();p.widths=p.widths||{};h.setPointerCapture(e.pointerId);const move=ev=>{p.widths[k]=width(w+ev.clientX-x);apply(table,p)};const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);save(p)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)});h.addEventListener('click',e=>e.stopPropagation());th.append(h)}apply(table,read())}
+function el(tag,text,cls){const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x}
+function button(text,fn){const b=el('button',text,'btn ghost');b.type='button';b.addEventListener('click',fn);return b}
+function open(){const table=document.querySelector(selector);if(!table?._sp319)return;const m=table._sp319,p=read();p.order=order(p,m.keys);p.hidden=Array.isArray(p.hidden)?p.hidden:[];p.widths=p.widths||{};const d=el('dialog','','sp319-dialog');const header=el('header');header.append(el('strong','Настройка таблицы'),button('×',()=>d.close()));d.append(header,el('small','Выберите столбцы, порядок и ширину. Настройки сохраняются в этом браузере.'));const pin=el('label');const ck=el('input');ck.type='checkbox';ck.checked=p.pin!==false;ck.onchange=()=>p.pin=ck.checked;pin.append(ck,document.createTextNode(' Закрепить мерчанта слева'));d.append(pin);const list=el('div','','sp319-list');d.append(list);function draw(){list.replaceChildren();p.order.forEach((k,i)=>{const line=el('div','','sp319-line'),label=el('label'),c=el('input');c.type='checkbox';c.checked=!p.hidden.includes(k)||k==='merchant'||k==='actions';c.disabled=k==='merchant'||k==='actions';c.onchange=()=>{p.hidden=p.hidden.filter(x=>x!==k);if(!c.checked)p.hidden.push(k)};label.append(c,document.createTextNode(' '+m.labels[k]));const n=el('input');n.type='number';n.min=70;n.max=620;n.value=p.widths[k]||m.widths[k];n.setAttribute('aria-label','Ширина '+m.labels[k]);n.onchange=()=>p.widths[k]=width(n.value);const move=j=>{[p.order[i],p.order[j]]=[p.order[j],p.order[i]];draw()};const up=button('↑',()=>move(i-1)),down=button('↓',()=>move(i+1));up.disabled=i<=1||i===p.order.length-1;down.disabled=i===0||i>=p.order.length-2;line.append(label,n,up,down);list.append(line)})}draw();const footer=el('footer');footer.append(button('Сбросить',()=>{p.order=m.keys.slice();p.hidden=[];p.widths={};p.pin=true;ck.checked=true;draw()}),button('Отмена',()=>d.close()),button('Применить',()=>{save(p);apply(table,p);d.close()}));d.append(footer);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
+function mount(){if(innerWidth<=900)return;const table=document.querySelector(selector);if(!table)return;if(!table._sp319)setup(table);if(!table._sp319)return;const panel=table.closest('.merchants-panel'),actions=panel.querySelector('.panel-head .actions');if(actions&&!actions.querySelector('.sp319-open')){const b=button('⚙ Столбцы',open);b.classList.add('sp319-open');actions.prepend(b)}}
+let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount()})}const root=document.getElementById('viewRoot');if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});window.addEventListener('resize',schedule,{passive:true});schedule();
+})();
+</script>
