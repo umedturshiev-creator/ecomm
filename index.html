@@ -4477,7 +4477,7 @@ function renderSettings(){
     <div class="panel-head">
       <div>
         <h3>⚙️ Настройки системы</h3>
-        <small style="color:var(--muted);font-weight:700">Здесь можно менять справочники без редактирования кода. Каждый новый вариант пишите с новой строки.</small>
+        <small style="color:var(--muted);font-weight:700">Персональные параметры и управление рабочим пространством CRM.</small>
       </div>
       <div class="actions"><button class="btn primary" onclick="saveSettingsFromUI()">💾 Сохранить настройки</button><button class="panel-close" onclick="setView('dashboard')" aria-label="Закрыть">×</button></div>
     </div>
@@ -16308,18 +16308,20 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
   'use strict';
   if(window.__spSettingsHubV31149)return;window.__spSettingsHubV31149=true;
   const defs=[
-    ['appearance','🎨','Интерфейс','Язык, тема и отображение Дашборда.'],
-    ['users','👥','Пользователи','Учетные записи и список менеджеров.'],
-    ['directories','📚','Справочники','Города, типы бизнеса, статусы, приоритеты и причины задержки.'],
-    ['notifications','🔔','Уведомления','Какие события показывать и как о них сообщать.'],
+    ['appearance','🎨','Интерфейс','Язык, тема и рабочее пространство.'],
+    ['notifications','🔔','Уведомления','Выберите события и способы отображения.'],
+    ['sounds','♪','Звуки','Громкость, фоновые сигналы и режим «Не беспокоить».'],
     ['security','🛡️','Безопасность','Двухфакторная аутентификация и административный контроль.'],
-    ['access','🔐','Дополнительные права','Точечный доступ к служебным и административным функциям CRM.'],
-    ['integrations','🔗','Интеграции','Технические настройки внешних сервисов.']
+    ['users','👥','Пользователи','Учетные записи и список менеджеров.'],
+    ['access','🔐','Дополнительные права','Точечный доступ к административным функциям CRM.'],
+    ['directories','📚','Справочники','Города, типы бизнеса, статусы и другие параметры.'],
+    ['integrations','🔗','Интеграции','Telegram и внешние сервисы.']
   ];
   let building=false,observer=null;
   function key(){try{return 'sp_settings_section_'+String(currentUser?.()?.login||'user').toLowerCase()}catch(_){return 'sp_settings_section'}}
   function classify(node){
     if(!node||node.nodeType!==1)return null;
+    if(node.classList.contains('sp1511-sounds'))return 'sounds';
     if(node.id==='personalUiSettings')return 'appearance';
     if(node.id==='spFeatureAccessCard'||node.classList.contains('sp-feature-access-card'))return 'access';
     if(node.id==='sp2faAdminCard')return 'security';
@@ -16344,8 +16346,8 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
     let hub=holder.querySelector(':scope > .sp-settings-hub');
     if(hub)return hub;
     hub=document.createElement('div');hub.className='sp-settings-hub';
-    const nav=defs.map(d=>`<button type="button" class="sp-settings-nav-btn" data-section="${d[0]}" onclick="spSettingsSelect('${d[0]}')"><span class="sp-settings-nav-icon">${d[1]}</span><span>${d[2]}</span><span class="sp-settings-nav-count">0</span></button>`).join('');
-    hub.innerHTML=`<aside class="sp-settings-side"><label class="sp-settings-search"><span>🔎</span><input id="spSettingsSearch" type="search" placeholder="Найти настройку…" oninput="spSettingsSearch(this.value)"></label><div class="sp-settings-nav">${nav}</div><div class="sp-settings-side-note"><b>💡 Всё по разделам</b>Выберите категорию слева. На экране останутся только связанные настройки.</div></aside><main class="sp-settings-stage"><div class="sp-settings-stage-head"><div><h4 id="spSettingsStageTitle">Настройки</h4><p id="spSettingsStageText">Выберите нужный раздел.</p></div><span class="sp-settings-stage-badge">SmartPay CRM</span></div><div class="sp-settings-categories"></div><div id="spSettingsEmpty" class="sp-settings-empty">🔎 Ничего не найдено. Попробуйте другое слово.</div></main>`;
+    const nav=defs.map(d=>`${d[0]==='appearance'?'<div class="sp153-nav-group">Персональные</div>':d[0]==='users'?'<div class="sp153-nav-group">Управление CRM</div>':''}<button type="button" class="sp-settings-nav-btn" data-section="${d[0]}" onclick="spSettingsSelect('${d[0]}')"><span class="sp-settings-nav-icon">${d[1]}</span><span>${d[2]}</span><span class="sp-settings-nav-count">0</span></button>`).join('');
+    hub.innerHTML=`<aside class="sp-settings-side"><label class="sp-settings-search"><span>🔎</span><input id="spSettingsSearch" type="search" placeholder="Найти настройку…" oninput="spSettingsSearch(this.value)"></label><div class="sp-settings-nav">${nav}</div><div class="sp-settings-side-note"><b>SmartPay CRM</b>Персональное рабочее пространство</div></aside><main class="sp-settings-stage"><div class="sp-settings-stage-head"><div><h4 id="spSettingsStageTitle">Настройки</h4><p id="spSettingsStageText">Выберите нужный раздел.</p></div><span class="sp-settings-stage-badge">SmartPay CRM</span></div><div class="sp-settings-categories"></div><div id="spSettingsEmpty" class="sp-settings-empty">🔎 Ничего не найдено. Попробуйте другое слово.</div></main>`;
     holder.insertBefore(hub,grid);
     hub.querySelector('.sp-settings-categories').appendChild(grid);
     defs.forEach(d=>{const s=document.createElement('section');s.className='sp-settings-category';s.dataset.section=d[0];s.innerHTML=`<div class="sp-settings-search-title">${d[1]} ${d[2]}</div>`;grid.appendChild(s)});
@@ -16360,6 +16362,9 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
         if(node.classList?.contains('sp-settings-category'))return;
         const sec=classify(node);const target=grid.querySelector('.sp-settings-category[data-section="'+sec+'"]');if(target)target.appendChild(node);
       });
+      const sound=grid.querySelector('.sp1511-sounds');
+      const soundToggle=grid.querySelector('[name="notify_soundEnabled"]')?.closest('.sp-notify-pref-item');
+      if(sound&&soundToggle&&!sound.contains(soundToggle))sound.insertBefore(soundToggle,sound.querySelector('.sp1511-sound-row'));
       defs.forEach(d=>{
         const count=itemCount(d[0]),btn=hub.querySelector('.sp-settings-nav-btn[data-section="'+d[0]+'"]');if(!btn)return;
         btn.querySelector('.sp-settings-nav-count').textContent=count;btn.classList.toggle('hidden',count===0);
@@ -16372,6 +16377,7 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
   function select(section,persist=true){
     const hub=document.querySelector('.sp-settings-hub');if(!hub)return;
     hub.classList.remove('sp-settings-search-mode');
+    hub.querySelectorAll('.sp-search-hidden,.sp-search-empty').forEach(n=>n.classList.remove('sp-search-hidden','sp-search-empty'));
     const search=hub.querySelector('#spSettingsSearch');if(search&&search.value)search.value='';
     hub.querySelectorAll('.sp-settings-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
     hub.querySelectorAll('.sp-settings-category').forEach(s=>s.classList.toggle('active',s.dataset.section===section));
@@ -16384,7 +16390,7 @@ html[data-theme="dark"] .sp-settings-side-note{background:linear-gradient(135deg
     if(!q){select(localStorage.getItem(key())||'appearance',false);return}
     hub.classList.add('sp-settings-search-mode');hub.querySelectorAll('.sp-settings-nav-btn').forEach(b=>b.classList.remove('active'));
     hub.querySelector('#spSettingsStageTitle').textContent='🔎 Результаты поиска';hub.querySelector('#spSettingsStageText').textContent='Показаны настройки, где найдено: «'+q+'».';
-    let total=0;hub.querySelectorAll('.sp-settings-category').forEach(sec=>{let found=0;Array.from(sec.children).forEach(node=>{if(node.classList.contains('sp-settings-search-title'))return;const ok=String(node.innerText||'').toLowerCase().includes(q);node.classList.toggle('sp-search-hidden',!ok);if(ok){found++;total++}});sec.classList.toggle('sp-search-empty',found===0)});
+    let total=0;hub.querySelectorAll('.sp-settings-category').forEach(sec=>{let found=0;Array.from(sec.children).forEach(node=>{if(node.classList.contains('sp-settings-search-title'))return;const ok=String(node.textContent||'').toLowerCase().includes(q);node.classList.toggle('sp-search-hidden',!ok);if(ok){found++;total++}});sec.classList.toggle('sp-search-empty',found===0)});
     hub.querySelector('#spSettingsEmpty')?.classList.toggle('show',total===0);
   };
   const prev=window.renderSettings;
@@ -22670,7 +22676,7 @@ html.sp13-compact .app{grid-template-columns:76px minmax(0,1fr)!important}html.s
 <script id="sp-premium-script-v3130">
 (function(){
 'use strict';
-const V='v3.15.12', doc=document, html=doc.documentElement;
+const V='v3.15.13', doc=document, html=doc.documentElement;
 const paths={dashboard:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',merchants:'<path d="M3 9h18l-2-6H5zM5 9v12h14V9M9 21v-7h6v7"/>',analytics:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',contracts:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',instructions:'<path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',partners:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-6a4 4 0 0 1 4 4v2"/>',system:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>',link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',alert:'<path d="M12 3 2 20h20zM12 9v5m0 3v.5"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.more)+'</svg>';
 const tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -22977,7 +22983,7 @@ html[data-sp-motion="off"] .sp133-weather *,html[data-sp-motion="off"] .sp13-her
 </style>
 <script id="sp1313-appearance-script">
 (function(){'use strict';
-const d=document,h=d.documentElement,V='v3.15.12';
+const d=document,h=d.documentElement,V='v3.15.13';
 const defaults={density:'standard',accent:'blue',motion:true};
 const palette={blue:['#1766bf','#70baff'],teal:['#087c79','#59d6ce'],violet:['#6942b8','#bdabff'],green:['#187347','#76dba6']};
 let active='',p={...defaults},pending=false;
@@ -23584,8 +23590,47 @@ let activated=false;
 document.addEventListener('click',e=>{if(activated||busy||e.target.closest?.('[data-sp1511-preview]'))return;try{if(!currentUser?.()||!spGetNotificationPreferences().soundEnabled)return;const a=getAudio();a.src=clips.copy;a.muted=true;busy=true;const token=++serial;a.play().then(()=>{activated=true;if(token===serial){a.pause();a.muted=false;busy=false}}).catch(()=>{if(token===serial){a.muted=false;busy=false}})}catch(_){}},true);
 window.sp1511Play=(kind,title,opts={})=>{const k=String(opts.key||''),t=String(title||'');const cat=/скопирован|нусхабардор|copied/i.test(t)?'copy':k.startsWith('task:deadline')?'reminder':k.startsWith('task:new')?'task':kind==='error'||kind==='warning'?'warning':k.startsWith('merchant:')?'info':kind==='success'?'success':kind==='task'?'task':'info';return play(cat)};
 const previous=window.notificationPreferencesSettingsHtml;
-if(typeof previous==='function')window.notificationPreferencesSettingsHtml=function(){const p=prefs();return previous.apply(this,arguments)+`<div class="sp1511-sounds"><h4>${tr('Звуки уведомлений','Садои огоҳиҳо')}</h4><div class="sp1511-sound-row"><label for="sp1511-volume">${tr('Громкость','Баландии садо')}</label><input id="sp1511-volume" type="range" min="0" max="100" step="5" value="${p.volume}"><span id="sp1511-volume-label">${p.volume}%</span></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="background" ${p.background?'checked':''}>${tr('Звук в фоне','Садо дар замина')}</label></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="quiet" ${p.quiet?'checked':''}>${tr('Не беспокоить','Халал нарасонед')}</label></div>${Object.entries(categories).map(([k,v])=>`<div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-category="${k}" ${p.categories[k]?'checked':''}>${tr(...v)}</label><button type="button" class="btn ghost" data-sp1511-preview="${k}">${tr('Прослушать','Гӯш кардан')}</button></div>`).join('')}<small>${tr('Включите «Звук уведомлений» выше. Фоновый звук возможен, пока CRM открыта и браузер не приостановил вкладку. Настройки звука сохраняются на этом устройстве.','«Садои огоҳиҳо»-ро фаъол кунед. Садо дар замина ҳангоми кушода будани CRM имконпазир аст. Танзимот дар ин дастгоҳ сабт мешавад.')}</small><small id="sp1511-preview-status" role="status"></small></div>`};
+if(typeof previous==='function')window.notificationPreferencesSettingsHtml=function(){const p=prefs();return previous.apply(this,arguments)+`<div class="settings-card sp1511-sounds"><h4>${tr('Звуки уведомлений','Садои огоҳиҳо')}</h4><div class="sp1511-sound-row"><label for="sp1511-volume">${tr('Громкость','Баландии садо')}</label><input id="sp1511-volume" type="range" min="0" max="100" step="5" value="${p.volume}"><span id="sp1511-volume-label">${p.volume}%</span></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="background" ${p.background?'checked':''}>${tr('Звук в фоне','Садо дар замина')}</label></div><div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-setting="quiet" ${p.quiet?'checked':''}>${tr('Не беспокоить','Халал нарасонед')}</label></div>${Object.entries(categories).map(([k,v])=>`<div class="sp1511-sound-row"><label><input type="checkbox" data-sp1511-category="${k}" ${p.categories[k]?'checked':''}>${tr(...v)}</label><button type="button" class="btn ghost" data-sp1511-preview="${k}">${tr('Прослушать','Гӯш кардан')}</button></div>`).join('')}<small>${tr('Фоновый звук возможен, пока CRM открыта и браузер не приостановил вкладку. Настройки звука сохраняются на этом устройстве.','«Садои огоҳиҳо»-ро фаъол кунед. Садо дар замина ҳангоми кушода будани CRM имконпазир аст. Танзимот дар ин дастгоҳ сабт мешавад.')}</small><small id="sp1511-preview-status" role="status"></small></div>`};
 document.addEventListener('input',e=>{if(e.target.id!=='sp1511-volume')return;const p=prefs();p.volume=Number(e.target.value);save(p);const l=document.getElementById('sp1511-volume-label');if(l)l.textContent=p.volume+'%'});
 document.addEventListener('change',e=>{const el=e.target;if(!el.closest?.('.sp1511-sounds'))return;const p=prefs(),k=el.dataset.sp1511Setting,c=el.dataset.sp1511Category;if(k==='background'||k==='quiet')p[k]=el.checked;else if(Object.hasOwn(categories,c))p.categories[c]=el.checked;else return;save(p)});
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-sp1511-preview]');if(!b)return;e.preventDefault();e.stopPropagation();const ok=await play(b.dataset.sp1511Preview,true);const l=document.getElementById('sp1511-preview-status');if(l)l.textContent=ok?tr('Тестовый сигнал','Садои санҷишӣ'):tr('Звук недоступен. Проверьте громкость и разрешения браузера.','Садо дастрас нест. Танзимотро санҷед.')},true);
 })();</script>
+
+<style id="sp31513-premium-settings">
+#viewRoot .panel:has(.sp-settings-hub){border:1px solid var(--line)!important;box-shadow:none!important;background:var(--card)!important;max-width:1500px;margin-inline:auto}
+#viewRoot .panel:has(.sp-settings-hub) .panel-head{background:linear-gradient(120deg,#102c4a,#1c5795)!important;color:#fff!important;padding:16px 20px!important;z-index:12}
+#viewRoot .panel:has(.sp-settings-hub) .panel-head h3{color:white!important;font-size:19px!important;font-weight:800!important}
+#viewRoot .panel:has(.sp-settings-hub) .panel-head small{color:#c5d9ef!important;font-weight:500!important}
+#viewRoot .panel:has(.sp-settings-hub) .panel-close{color:#fff!important;background:#ffffff18!important;border:1px solid #ffffff33!important}
+#viewRoot .panel:has(.sp-settings-hub) .settings-lock{font-weight:600!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--muted)!important;padding:8px 12px!important}
+#viewRoot .sp-settings-hub{grid-template-columns:220px minmax(0,1fr);gap:18px}
+#viewRoot .sp-settings-nav{padding:8px;gap:3px;border-radius:14px;box-shadow:none;background:transparent}
+#viewRoot .sp153-nav-group{font-size:10px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:var(--muted);padding:12px 9px 5px}
+#viewRoot .sp-settings-nav-btn{font-size:12.5px;font-weight:650;padding:8px;gap:9px;border:1px solid transparent;border-radius:9px}
+#viewRoot .sp-settings-nav-btn.active{background:#e4efff;color:#17589f;box-shadow:none;border-color:#c7dfff}
+#viewRoot .sp-settings-nav-btn.active .sp-settings-nav-icon{background:#d1e5ff}
+#viewRoot .sp-settings-nav-count{font-weight:600;opacity:.75}
+#viewRoot .sp-settings-side-note{background:transparent;border:0;padding:6px 10px;opacity:.8}
+#viewRoot .sp-settings-stage-head{padding:15px 18px!important;background:linear-gradient(110deg,#123151,#1d538a);border-radius:13px;margin-bottom:14px!important;align-items:center}
+#viewRoot .sp-settings-stage-head h4{color:#fff!important;font-size:18px!important;font-weight:750}
+#viewRoot .sp-settings-stage-head p{color:#c9ddf2!important;font-size:12px!important}
+#viewRoot .sp-settings-stage-badge{color:#dbeaff!important;background:#ffffff12!important;border-color:#ffffff29!important}
+#viewRoot .sp-settings-category .settings-card,#viewRoot #personalUiSettings>.settings-card{box-shadow:none!important;border:1px solid var(--line)!important;border-radius:13px!important;padding:16px!important;background:var(--card)!important}
+#viewRoot .sp-settings-category .settings-card h4{font-size:15px!important;margin-bottom:7px!important}
+#viewRoot .sp-notify-pref-master{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;background:transparent!important;padding:0!important}
+#viewRoot .sp-notify-pref-list{gap:0 14px!important}
+#viewRoot .sp-notify-pref-item{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;padding:12px 5px!important;box-shadow:none!important}
+#viewRoot .sp-notify-pref-text b{font-size:12.5px!important}
+#viewRoot .sp-notify-pref-text small{font-size:11px!important}
+#viewRoot .sp1511-sounds{margin:0!important}
+#viewRoot .sp1511-sounds .sp1511-sound-row{min-height:46px;padding:10px 5px;gap:14px}
+#viewRoot .sp1511-sounds .sp1511-sound-row label{font-size:13px;font-weight:550}
+#viewRoot .sp1511-sounds input[type=range]{min-height:0!important;padding:0!important;accent-color:#287ed9}
+#viewRoot .sp1511-sounds button[data-sp1511-preview]{border:1px solid var(--line);border-radius:8px!important;color:var(--text);min-width:94px}
+#viewRoot .sp1511-sounds button[data-sp1511-preview]::before{content:'▷ ';color:#3285d8}
+#viewRoot .sp1511-sounds #sp1511-volume-label{min-width:40px;text-align:right;font-weight:700;color:var(--text)}
+html[data-theme="dark"] #viewRoot .sp-settings-nav-btn.active{color:#c6e4ff;background:#193b60;border-color:#315a86}
+html[data-theme="dark"] #viewRoot .sp-settings-nav-btn.active .sp-settings-nav-icon{background:#234e76}
+@media(max-width:850px){#viewRoot .sp-settings-hub{display:block}#viewRoot .sp-settings-side{position:static!important;margin-bottom:12px}#viewRoot .sp-settings-nav{display:flex;overflow:auto;gap:5px}#viewRoot .sp153-nav-group{display:none}#viewRoot .sp-settings-nav-btn{width:auto;flex:0 0 auto}#viewRoot .sp-settings-stage-head{padding:13px!important}#viewRoot .sp-notify-pref-master,#viewRoot .sp-notify-pref-list{grid-template-columns:1fr!important}#viewRoot .panel:has(.sp-settings-hub) .panel-head{padding:12px!important}#viewRoot .sp-settings-category .settings-card{padding:12px!important}}
+</style>
+<script id="sp31513-release">(()=>{try{if(typeof CONFIG!=='undefined')CONFIG.APP_VERSION='v3.15.13';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.13';window.SP_RELEASE_NOTES=Array.isArray(window.SP_RELEASE_NOTES)?window.SP_RELEASE_NOTES:[];if(!window.SP_RELEASE_NOTES.some(x=>x.version==='v3.15.13'))window.SP_RELEASE_NOTES.unshift({version:'v3.15.13',date:'2026-12-19T21:30:00+05:00',dateLabel:'19.12.2026',title:'Premium Settings 2.0',summary:'Обновлено оформление и порядок настроек CRM.',added:['Отдельная категория звуков.'],changed:['Персональные и административные разделы сгруппированы.','Обновлены карточки, навигация, светлая и тёмная темы.'],fixed:['Поиск по скрытым разделам настроек.']});}catch(e){console.warn(e)}})();</script>
