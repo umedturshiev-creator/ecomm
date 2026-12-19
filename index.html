@@ -5572,22 +5572,41 @@ function chartPanel(title,obj,trunc=false,mini=false,controls="",preserveOrder=f
   const more=entries.length>6 ? `<div class="chart-note"><button onclick="toggleChart('${esc(key)}')">${expanded?t("hide"):`+ ${entries.length-6} ${t("moreItems")} · ${t("showAll")}`}</button></div>` : "";
   return `<section class="panel chart-panel"><div class="panel-head"><h3>${title}</h3>${controls||""}</div><div class="chart-summary"><div><b>${total}</b><br><span>${t("totalRecords")}</span></div><span>${t("barChartHint")}</span></div><div class="chart-list">${rows}</div>${more}</section>`;
 }
-function historyTargetLabel(x){
-  const object=String(x&&x.object||'').trim();
-  if(object && !/^(мерчант|задача|уведомление|smartpay crm|объект|—|-)$/i.test(object)) return object;
-  const details=String(x&&x.details||'');
-  const patterns=[/Мерчант\s*:\s*([^\n,;]+)/i,/Задача\s*:\s*([^\n,;]+)/i,/Партнер\s*:\s*([^\n,;]+)/i,/Объект\s*:\s*([^\n,;]+)/i];
-  for(const pattern of patterns){const match=details.match(pattern);if(match&&match[1])return match[1].trim();}
-  return object||'—';
+function historyObjectInfo(x){
+  const text=v=>String(v??'').trim(), norm=v=>text(v).toLocaleLowerCase();
+  const action=text(x?.action), raw=text(x?.object), details=text(x?.details);
+  const missing=/^(?:мерчант|задача|уведомление|smartpay crm|объект|договор|—|–|-|null|undefined)$/i;
+  const explicit=raw&&!missing.test(raw)?raw:'';
+  const field=rx=>{const m=details.match(rx);return m?text(m[1]):''};
+  const merchant=field(/(?:^|\n)\s*Мерчант\s*:\s*([^\r\n]+)/i);
+  const task=field(/(?:^|\n)\s*(?:Задача|Название задачи)\s*:\s*([^\r\n]+)/i);
+  const project=field(/(?:^|\n)\s*Проект\s*:\s*([^\r\n]+)/i);
+  const number=field(/(?:^|\n)\s*№\s*([^\r\n]+)/i)||field(/(?:^|\n)\s*Номер\s*:\s*([^\r\n]+)/i).split(/\s*→\s*/).pop();
+  const unknown=state.lang==='tj'?'Объект нишон дода нашудааст':'Объект не указан';
+  const items=Array.isArray(state.merchants)?state.merchants:[];
+  const unique=(arr,pred)=>{const found=arr.filter(pred);return found.length===1?found[0]:null};
+  if(/б[еэ]кап|резервн.*копи/i.test(action))return {label:state.lang==='tj'?'Нусхаҳои эҳтиётии CRM':'Резервные копии CRM',kind:'system'};
+  if(/договор/i.test(action)){
+    const label=[number?'№ '+number:'',project].filter(Boolean).join(' · ')||explicit||merchant||unknown;
+    const cache=Array.isArray(window.spContractsCache)?window.spContractsCache:[];
+    const c=number?unique(cache,c=>norm(c.contractNumber)===norm(number)&&(!project||norm(c.projectName)===norm(project))):null;
+    return {label,kind:'contract',id:c?.id};
+  }
+  if(/задач/i.test(action)){
+    const found=explicit?unique(Array.isArray(state.tasks)?state.tasks:[],t=>norm(t.id)===norm(explicit)):null;
+    return {label:task||text(found?.title)||explicit||unknown,kind:'task'};
+  }
+  if(/мерчант/i.test(action)||merchant){
+    const candidate=merchant||explicit;
+    const m=candidate?unique(items,m=>norm(m.id)===norm(candidate)||norm(m.merchant)===norm(candidate)):null;
+    return {label:text(m?.merchant)||candidate||unknown,kind:'merchant',id:m?.id};
+  }
+  return {label:explicit||field(/(?:^|\n)\s*(?:Партнер|Партнёр|Объект)\s*:\s*([^\r\n]+)/i)||unknown,kind:'other'};
 }
+function historyTargetLabel(x){return historyObjectInfo(x).label;}
 function historyTargetIcon(x){
-  const s=String((x&&x.action)||'')+' '+String((x&&x.object)||'');
-  if(/мерчант/i.test(s))return '🏪';
-  if(/задач/i.test(s))return '✅';
-  if(/партнер/i.test(s))return '🤝';
-  if(/комментар|примечан/i.test(s))return '💬';
-  if(/договор|pdf|процент/i.test(s))return '📄';
-  return '✏️';
+  const kind=historyObjectInfo(x).kind;
+  return ({merchant:'🏪',task:'✅',contract:'📄',system:'🗄️'})[kind]||'✏️';
 }
 function renderHistory(){
   const root=qs('#viewRoot'),list=visibleHistoryForCurrentUser(state.history||[]),tx=(ru,tj)=>state.lang==='tj'?tj:ru;
@@ -5596,7 +5615,7 @@ function renderHistory(){
   const opts=(key,all)=>'<option value="">'+esc(all)+'</option>'+[...new Set(list.map(x=>String(x[key]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>'<option value="'+esc(v)+'">'+esc(key==='action'?tr(v):v)+'</option>').join('');
   root.innerHTML=`<section class="panel sp322-history"><div class="panel-head"><div><h3>${t('history')} · ${tx('Журнал действий','Сабти амалҳо')}</h3><small>${tx('События и изменения в CRM','Ҳодисаҳо ва тағйирот дар CRM')}</small></div><b id="sp322-count"></b></div><div class="sp322-filters"><input id="sp322-q" type="search" placeholder="${tx('Поиск по истории…','Ҷустуҷӯ дар таърих…')}"><select id="sp322-who">${opts('user',tx('Все сотрудники','Ҳамаи кормандон'))}</select><select id="sp322-action">${opts('action',tx('Все действия','Ҳамаи амалҳо'))}</select><label>${tx('С','Аз')} <input id="sp322-from" type="date"></label><label>${tx('По','То')} <input id="sp322-to" type="date"></label><button type="button" class="btn" id="sp322-reset">${tx('Сбросить','Тоза кардан')}</button></div><div class="table-wrap"><table class="sp-history-table"><thead><tr><th>${t('date')}</th><th>${t('user')}</th><th>${t('action')}</th><th>${t('object')}</th><th>${t('details')}</th></tr></thead><tbody id="sp322-rows"></tbody></table></div><div class="sp322-pages"><button type="button" class="btn" id="sp322-prev">←</button><span id="sp322-page"></span><button type="button" class="btn" id="sp322-next">→</button></div></section>`;
   const get=k=>root.querySelector('#sp322-'+k);const fields=['q','who','action','from','to'];
-  function draw(){const q=f.q.trim().toLocaleLowerCase();const rows=list.filter(x=>{const d=dateKey(x.date);return (!f.who||String(x.user)===f.who)&&(!f.action||String(x.action)===f.action)&&(!f.from||(d&&d>=f.from))&&(!f.to||(d&&d<=f.to))&&(!q||[x.date,x.user,x.action,x.object,x.details,historyTargetLabel(x),tr(x.action),tr(x.details)].join(' ').toLocaleLowerCase().includes(q))}).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date)));const pages=Math.max(1,Math.ceil(rows.length/40));f.page=Math.min(pages,Math.max(1,f.page));let day=null;get('rows').innerHTML=rows.slice((f.page-1)*40,f.page*40).map(x=>{const d=dateKey(x.date)||tx('Дата не указана','Сана нест'),target=historyTargetLabel(x),head=d!==day?`<tr class="sp322-day"><td colspan="5">${esc(d)}</td></tr>`:'';day=d;return head+`<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td><div class="sp-history-action"><b>${esc(tr(x.action))}</b></div></td><td><span class="sp-history-object">${historyTargetIcon(x)} ${esc(tr(target))}</span></td><td class="history-details">${esc(tr(x.details))}</td></tr>`}).join('')||`<tr><td colspan="5">${tx('Нет записей по фильтрам','Сабт нест')}</td></tr>`;get('count').textContent=rows.length+' / '+list.length;get('page').textContent=f.page+' / '+pages;get('prev').disabled=f.page<=1;get('next').disabled=f.page>=pages;}
+  function draw(){const q=f.q.trim().toLocaleLowerCase();const rows=list.filter(x=>{const d=dateKey(x.date);return (!f.who||String(x.user)===f.who)&&(!f.action||String(x.action)===f.action)&&(!f.from||(d&&d>=f.from))&&(!f.to||(d&&d<=f.to))&&(!q||[x.date,x.user,x.action,x.object,x.details,historyTargetLabel(x),tr(x.action),tr(x.details)].join(' ').toLocaleLowerCase().includes(q))}).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date)));const pages=Math.max(1,Math.ceil(rows.length/40));f.page=Math.min(pages,Math.max(1,f.page));let day=null;const pageRows=rows.slice((f.page-1)*40,f.page*40);get('rows').innerHTML=pageRows.map((x,index)=>{const d=dateKey(x.date)||tx('Дата не указана','Сана нест'),info=historyObjectInfo(x),target=info.label,head=d!==day?`<tr class="sp322-day"><td colspan="5">${esc(d)}</td></tr>`:'';day=d;return head+`<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td><div class="sp-history-action"><b>${esc(tr(x.action))}</b></div></td><td>${info.id&&['merchant','contract'].includes(info.kind)?`<button type="button" class="sp-history-object sp323-object-link" data-sp323-row="${index}">${historyTargetIcon(x)} ${esc(tr(target))}</button>`:`<span class="sp-history-object">${historyTargetIcon(x)} ${esc(tr(target))}</span>`}</td><td class="history-details">${esc(tr(x.details))}</td></tr>`}).join('')||`<tr><td colspan="5">${tx('Нет записей по фильтрам','Сабт нест')}</td></tr>`;get('rows').querySelectorAll('[data-sp323-row]').forEach(btn=>btn.onclick=()=>{const info=historyObjectInfo(pageRows[Number(btn.dataset.sp323Row)]);if(info.kind==='merchant'&&info.id&&typeof window.openMerchantViewDrawer==='function')window.openMerchantViewDrawer(info.id);else if(info.kind==='contract'&&info.id&&typeof window.spOpenContractPreview==='function')window.spOpenContractPreview(info.id);});get('count').textContent=rows.length+' / '+list.length;get('page').textContent=f.page+' / '+pages;get('prev').disabled=f.page<=1;get('next').disabled=f.page>=pages;}
   fields.forEach(k=>{const n=get(k);n.value=f[k];n.addEventListener(k==='q'?'input':'change',()=>{f[k]=n.value;f.page=1;draw()})});get('reset').onclick=()=>{fields.forEach(k=>{f[k]='';get(k).value=''});f.page=1;draw()};get('prev').onclick=()=>{f.page--;draw()};get('next').onclick=()=>{f.page++;draw()};draw();
 }
 
@@ -6982,6 +7001,7 @@ html[data-theme="dark"] .task-modal .modal-actions,html[data-theme="dark"] .task
 <style id="sp-dashboard-hide-top-cards-v31034">
   body:not(.login-open) #viewRoot > section.cards:first-child{display:none!important;}
 </style>
+
 
 
 
@@ -23750,3 +23770,6 @@ try{CONFIG.APP_VERSION='v3.15.21';const v=d.querySelector('.app-version');if(v)v
 
 <style id="sp322-style">#spSystemNavButton{display:none!important}.sp322-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}.sp322-filters input,.sp322-filters select{width:auto;min-width:100px;max-width:240px;font-size:12px}.sp322-filters input[type=search]{flex:1;max-width:none}.sp322-filters label{display:flex;align-items:center;gap:4px;font-size:12px}.sp322-day td{background:var(--bg,#edf2f8);font-weight:700;color:var(--text);padding:7px 12px!important}.sp322-pages{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px}.sp322-history .history-details{white-space:pre-wrap;overflow-wrap:anywhere}.sp322-history .sp-history-table{min-width:720px}</style>
 <script id="sp322-release">(()=>{try{CONFIG.APP_VERSION='v3.15.22';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.22';window.SP_RELEASE_NOTES.unshift({version:'v3.15.22',date:'2026-12-20',dateLabel:'20.12.2026',title:'History & System',summary:'Четыре недавних мерчанта, фильтры истории и системный контроль в настройках.',added:['Поиск, фильтры и страницы журнала действий.'],changed:['Система доступна через настройки.'],fixed:[]})}catch(e){console.warn(e)}})();</script>
+
+<style id="sp323-history-fix">.sp323-object-link{border:0;background:transparent;color:var(--primary,#2168be);font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:0;white-space:normal;overflow-wrap:anywhere}.sp323-object-link:hover{text-decoration:underline}</style>
+<script id="sp323-release">(()=>{try{CONFIG.APP_VERSION='v3.15.23';const v=document.querySelector('.app-version');if(v)v.textContent='v3.15.23';window.SP_RELEASE_NOTES.unshift({version:'v3.15.23',date:'2026-12-20',dateLabel:'20.12.2026',title:'History Data Fix',summary:'Улучшено отображение объектов журнала действий.',added:[],changed:[],fixed:['Номера договоров, проекты и системные операции в истории.']})}catch(e){console.warn(e)}})();</script>
